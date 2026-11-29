@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-11-28",
+ "updated": "2026-11-29",
  "season": {
   "n": 1,
   "name": {
@@ -170,6 +170,18 @@
       "date": "2026-11-28",
       "instagram": "https://www.instagram.com/reel/DgSmwzAhh9R/",
       "cover": "img/covers/ru/2-1.jpg"
+     }
+    },
+    {
+     "k": 2,
+     "id": "s1e2p2",
+     "access": "free",
+     "en": {
+      "title": "How do you turn a {1 into a 0}?",
+      "date": "2026-11-29",
+      "youtube": "2EthNPbTJA4",
+      "instagram": "https://www.instagram.com/reel/DgU_9MWBpaW/",
+      "cover": "img/covers/en/2-2.jpg"
      }
     }
    ]
