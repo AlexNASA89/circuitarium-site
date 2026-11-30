@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "season": {
   "n": 1,
   "name": {
@@ -188,6 +188,24 @@
       "date": "2026-11-29",
       "instagram": "https://www.instagram.com/reel/DgVBdJIqn1D/",
       "cover": "img/covers/ru/2-2.jpg"
+     }
+    },
+    {
+     "k": 3,
+     "id": "s1e2p3",
+     "access": "free",
+     "en": {
+      "title": "How does it know {both} are pressed?",
+      "date": "2026-11-30",
+      "youtube": "-HxLyW31cXo",
+      "instagram": "https://www.instagram.com/reel/DgXlF6cAZPh/",
+      "cover": "img/covers/en/2-3.jpg"
+     },
+     "ru": {
+      "title": "Как понять, что нажаты {обе кнопки}?",
+      "date": "2026-11-30",
+      "instagram": "https://www.instagram.com/reel/DgXkvGTtui7/",
+      "cover": "img/covers/ru/2-3.jpg"
      }
     }
    ]
