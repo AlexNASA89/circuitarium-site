@@ -140,6 +140,8 @@
   .ch .tag { margin-left:auto; font-size:11px; font-weight:800; letter-spacing:.1em; padding:4px 8px; border-radius:6px; border:1px solid var(--line2); color:var(--dim); }
   footer { margin-top:36px; border-top:1px solid var(--line); padding:22px 0 40px; color:var(--mute); font-size:13.5px; display:flex; gap:8px 18px; flex-wrap:wrap; justify-content:space-between; }
   footer a:hover { color:var(--ink); }
+  .help { margin:28px 0 0; color:var(--mute); font-size:15px; line-height:1.5; }
+  .help a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
   .err { margin:40px 0; padding:20px; border-radius:var(--r); border:1px solid var(--line); background:var(--panel); color:var(--dim); }
 
   /* ── player ── */
@@ -257,6 +259,7 @@
       <p data-t="followP"></p>
       <div class="ch" id="channels"></div>
     </section>
+    <p class="help" data-t="help"></p>
     <footer><span>© 2026 Circuitarium · circuitarium.com</span><span><a href="privacy.html" data-t="privacy"></a></span></footer>
   </div>
 </main>
@@ -290,7 +293,7 @@ const T = {
     waitTitle:"This part is coming soon in English", otherLead:"Already out in Russian:", otherAlso:"In Russian:",
     lockTitle:"Members only", lockBtn:"Register to watch", views:"views", likes:"likes",
     followH:"New part every day", followP:"The course comes out on YouTube and Instagram, one part at a time. Follow where you watch.",
-    privacy:"Privacy", other:"ru", langName:{en:"English",ru:"Russian"}, watch:"Watch", close:"Close"
+    help:"Want to help the project — with an idea, advice or your skills? Write to us: <a href=\"mailto:info@circuitarium.com\">info@circuitarium.com</a>. We read every message.", privacy:"Privacy", other:"ru", langName:{en:"English",ru:"Russian"}, watch:"Watch", close:"Close"
   },
   ru: {
     title:"Circuitarium — как работает чип", eyebrow:"3D-видеокурс", h1:"Как работает чип: <em>один выключатель за раз.</em>",
@@ -300,7 +303,7 @@ const T = {
     waitTitle:"Эта часть скоро выйдет на русском", otherLead:"Уже вышла на английском:", otherAlso:"На английском:",
     lockTitle:"Только для участников", lockBtn:"Зарегистрироваться", views:"просмотров", likes:"лайков",
     followH:"Новая часть каждый день", followP:"Курс выходит в Instagram и на YouTube, по одной части. Подпишитесь там, где удобнее смотреть.",
-    privacy:"Конфиденциальность", other:"en", langName:{en:"английском",ru:"русском"}, watch:"Смотреть", close:"Закрыть"
+    help:"Хотите помочь проекту — идеей, советом или делом? Напишите нам: <a href=\"mailto:info@circuitarium.com\">info@circuitarium.com</a>. Мы читаем каждое письмо.", privacy:"Конфиденциальность", other:"en", langName:{en:"английском",ru:"русском"}, watch:"Смотреть", close:"Закрыть"
   }
 };
 const $ = (s, r = document) => r.querySelector(s);
