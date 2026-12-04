@@ -150,6 +150,8 @@
   .player { display:flex; flex-direction:column; gap:12px; align-items:center; max-height:100%; width:100%; }
   .frame { height:min(70vh,640px); aspect-ratio:9/16; max-width:100%; border-radius:16px; overflow:hidden; background:#000; }
   .frame iframe { width:100%; height:100%; border:0; display:block; }
+  /* Instagram reel embed: 9:16 video + the embed's own header/footer (~210px), so the frame is taller than 9:16 */
+  .frame.ig { --w:min(calc(100vw - 28px), max(328px, min(400px, calc((88vh - 330px) * 0.5625)))); width:var(--w); height:min(calc(var(--w) * 16 / 9 + 210px), calc(100vh - 120px)); aspect-ratio:auto; background:#fff; }
   .side { width:min(100%,360px); text-align:center; }
   .side h3 { font-size:18px; line-height:1.25; margin:4px 0 12px; }
   .side .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
@@ -313,6 +315,7 @@ const plain = s => s.replace(/[{}]/g, "");
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const ext = 'target="_blank" rel="noopener"';
 
+function igCode(u) { const m = /instagram\.com\/(?:reel|reels|p)\/([A-Za-z0-9_-]+)/.exec(u || ""); return m ? m[1] : ""; }
 function pickLang() {
   const q = new URLSearchParams(location.search).get("lang");
   if (q === "ru" || q === "en") return q;
@@ -363,7 +366,7 @@ function render() {
           CX.live.push({ e, p, v });
           const date = v.date ? `<time datetime="${esc(v.date)}">${new Date(v.date + "T12:00:00").toLocaleDateString(L, { month:"short", day:"numeric" })}</time>` : "";
           const img = `<img src="${esc(v.cover)}" alt="${t.episode} ${label}: ${esc(title)}" width="540" height="960" loading="lazy" decoding="async">`;
-          const cover = v.youtube
+          const cover = (v.youtube || igCode(v.instagram))
             ? `<button class="cover" type="button" data-open="${idx}" aria-label="${t.watch} ${label}: ${esc(title)}">${img}<span class="play"></span></button>`
             : `<a class="cover" href="${esc(v.instagram)}" ${ext} aria-label="${t.watch} ${label}: ${esc(title)}">${img}<span class="play"></span></a>`;
           const st = v.stats ? `<div class="stats">${v.stats.views != null ? `<span>${Number(v.stats.views).toLocaleString(L)} ${t.views}</span>` : ""}${v.stats.likes != null ? `<span>${Number(v.stats.likes).toLocaleString(L)} ${t.likes}</span>` : ""}</div>` : "";
@@ -380,7 +383,7 @@ function render() {
   $("#cells").innerHTML = cells; $("#feed").innerHTML = feed; $("#count").textContent = t.count(outAll, total);
 
   const ch = d.channels, first = CX.live[0];
-  $("#cta").innerHTML = (first ? (first.v.youtube
+  $("#cta").innerHTML = (first ? ((first.v.youtube || igCode(first.v.instagram))
       ? `<button class="btn main" type="button" data-open="0">${icon("i-play")}${t.start}</button>`
       : `<a class="btn main" href="${esc(first.v.instagram)}" ${ext}>${icon("i-play")}${t.start}</a>`) : "")
     + (ch[L].youtube ? `<a class="btn" href="${esc(ch[L].youtube)}" ${ext}>${icon("i-yt")}YouTube</a>` : "")
@@ -412,15 +415,18 @@ function setLang(L) {
 }
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
-/* player (YouTube, privacy-enhanced host). Parts without a YouTube id open on Instagram instead. */
-const modal = $("#modal"), yt = $("#yt");
+/* player: every part plays right here. YouTube (privacy-enhanced host) when the part has an id, otherwise the
+   Instagram reel embed (RU parts and EN parts before their YouTube premiere). Nothing has to be opened elsewhere. */
+const modal = $("#modal"), yt = $("#yt"), frame = document.querySelector(".frame");
 let cur = -1, opener = null;
-const playable = i => CX.live[i] && CX.live[i].v.youtube;
+const playable = i => CX.live[i] && (CX.live[i].v.youtube || igCode(CX.live[i].v.instagram));
 function step(i, dir) { for (i += dir; i >= 0 && i < CX.live.length; i += dir) if (playable(i)) return i; return -1; }
 function openPlayer(i) {
   if (!playable(i)) return;
   cur = i; const { e, p, v } = CX.live[i], t = T[CX.lang];
-  yt.src = `https://www.youtube-nocookie.com/embed/${v.youtube}?autoplay=1&rel=0&playsinline=1`;
+  const ig = !v.youtube && igCode(v.instagram);
+  frame.classList.toggle("ig", !!ig);
+  yt.src = ig ? `https://www.instagram.com/reel/${ig}/embed/` : `https://www.youtube-nocookie.com/embed/${v.youtube}?autoplay=1&rel=0&playsinline=1`;
   $("#m-where").textContent = `${t.episode} ${e.n} · ${e.name[CX.lang]} · ${t.part} ${p.k}/${e.parts}`;
   $("#m-title").textContent = plain(v.title);
   $("#m-links").innerHTML = linkChips(v, CX.lang);
