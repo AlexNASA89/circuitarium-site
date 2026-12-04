@@ -71,20 +71,20 @@
   .cells { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; }
   .cell { position:relative; display:grid; place-items:center; height:40px; border-radius:10px; border:1.5px solid var(--line2); background:var(--panel); color:var(--mute); font-weight:900; font-size:17px; transition:border-color .2s, color .2s, background .2s; }
   .cell.has { color:var(--ink); border-color:#55607a; }
-  .cell.on { background:var(--red); border-color:var(--red); color:#14080a; }
+  .cell.on { background:var(--sc,var(--red)); border-color:var(--sc,var(--red)); color:var(--sc-ink,#14080a); }
   .cell i { display:none; }
 
   /* ── episodes ── */
   .ep { padding:40px 0 4px; scroll-margin-top:calc(var(--bar) + 92px); }
   .ep-head { display:grid; grid-template-columns:auto 1fr; column-gap:16px; align-items:center; margin-bottom:18px; }
-  .ep-num { grid-row:span 2; font-size:64px; line-height:.9; font-weight:900; letter-spacing:-.04em; color:var(--red); min-width:.62em; }
+  .ep-num { grid-row:span 2; font-size:64px; line-height:.9; font-weight:900; letter-spacing:-.04em; color:var(--sc,var(--red)); min-width:.62em; }
   .ep.later .ep-num { color:#2c3549; }
   .ep-head h2 { font-size:25px; line-height:1.15; letter-spacing:-.015em; font-weight:800; }
   .ep.later h2 { color:var(--dim); }
   .ep-sub { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:7px; color:var(--dim); font-size:13.5px; font-weight:600; }
   .pips { display:flex; gap:4px; }
   .pips i { width:20px; height:6px; border-radius:3px; background:#2a3347; }
-  .pips i.lit { background:var(--red); }
+  .pips i.lit { background:var(--sc,var(--red)); }
 
   .parts { display:grid; gap:12px; }
   .part { position:relative; display:grid; grid-template-columns:100px 1fr; gap:12px; padding:10px; border-radius:var(--r); background:var(--panel); border:1px solid var(--line); }
@@ -95,7 +95,7 @@
   .cover .play::before { content:""; border-left:11px solid var(--ink); border-top:7px solid transparent; border-bottom:7px solid transparent; margin-left:3px; }
   .info { display:flex; flex-direction:column; min-width:0; padding:4px 2px 2px 0; }
   .k { display:flex; align-items:baseline; gap:8px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-  .k b { font-size:22px; font-weight:900; letter-spacing:-.02em; color:var(--red); }
+  .k b { font-size:22px; font-weight:900; letter-spacing:-.02em; color:var(--sc,var(--red)); }
   .k time { margin-left:auto; letter-spacing:.02em; text-transform:none; font-weight:600; color:var(--mute); white-space:nowrap; }
   .part h3 { font-size:18.5px; line-height:1.22; letter-spacing:-.01em; font-weight:700; margin-top:6px; text-wrap:balance; }
   .part h3 em { font-style:normal; color:var(--red); }
@@ -315,6 +315,10 @@ const plain = s => s.replace(/[{}]/g, "");
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const ext = 'target="_blank" rel="noopener"';
 
+/* series colours = the covers' rainbow (cover.py T_RAINBOW, Alex 42391/43597): [accent, text on accent] */
+const RAINBOW = { 0:["#f2f4f8","#0e1118"], 1:["#ff5d52","#ffffff"], 2:["#ff8c2a","#0e1118"], 3:["#ffd23f","#0e1118"],
+                  4:["#2ecc71","#0e1118"], 5:["#3ec6ff","#0e1118"], 6:["#4a7dff","#ffffff"], 7:["#9b5cff","#ffffff"] };
+const seriesVars = n => RAINBOW[n] ? `--sc:${RAINBOW[n][0]};--sc-ink:${RAINBOW[n][1]}` : "";
 function igCode(u) { const m = /instagram\.com\/(?:reel|reels|p)\/([A-Za-z0-9_-]+)/.exec(u || ""); return m ? m[1] : ""; }
 function pickLang() {
   const q = new URLSearchParams(location.search).get("lang");
@@ -352,7 +356,7 @@ function render() {
     const byK = {}; (e.published || []).forEach(p => byK[p.k] = p);
     const out = (e.published || []).filter(p => p[L]).length; outAll += out;
     const any = (e.published || []).length > 0;
-    cells += `<a class="cell${out ? " has" : ""}" href="#ep${e.n}" data-ep="${e.n}" aria-label="${t.episode} ${e.n}: ${esc(e.name[L])}">${e.n}<i>${esc(e.name[L])}</i></a>`;
+    cells += `<a class="cell${out ? " has" : ""}" href="#ep${e.n}" data-ep="${e.n}" style="${seriesVars(e.n)}" aria-label="${t.episode} ${e.n}: ${esc(e.name[L])}">${e.n}<i>${esc(e.name[L])}</i></a>`;
     const pips = Array.from({ length:e.parts }, (_, i) => `<i${byK[i + 1] && byK[i + 1][L] ? ' class="lit"' : ""}></i>`).join("");
     let body = "";
     if (any) {
@@ -377,7 +381,7 @@ function render() {
       }
       body = `<div class="parts">${cards}</div>${ghosts ? `<div class="ghosts">${ghosts}<em>${t.soon}</em></div>` : ""}`;
     }
-    feed += `<section class="ep${any ? "" : " later"}" id="ep${e.n}"><div class="ep-head"><div class="ep-num">${e.n}</div><h2>${esc(e.name[L])}</h2>
+    feed += `<section class="ep${any ? "" : " later"}" id="ep${e.n}" style="${seriesVars(e.n)}"><div class="ep-head"><div class="ep-num">${e.n}</div><h2>${esc(e.name[L])}</h2>
       <div class="ep-sub"><span class="pips">${pips}</span><span>${any ? t.out(out, e.parts) : t.parts(e.parts) + " · " + t.soon}</span></div></div>${body}</section>`;
   });
   $("#cells").innerHTML = cells; $("#feed").innerHTML = feed; $("#count").textContent = t.count(outAll, total);
