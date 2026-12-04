@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "season": {
   "n": 1,
   "name": {
@@ -233,6 +233,7 @@
      "en": {
       "title": "A circuit that needs just {one button}?",
       "date": "2026-12-03",
+      "youtube": "iV4MZcCL_Mg",
       "instagram": "https://www.instagram.com/reel/Dggs_YPSHtZ/",
       "cover": "img/covers/en/2-5.jpg"
      },
@@ -252,7 +253,26 @@
     "ru": "Булева алгебра"
    },
    "parts": 6,
-   "published": []
+   "published": [
+    {
+     "k": 1,
+     "id": "s1e3p1",
+     "access": "free",
+     "en": {
+      "title": "How to write down all a {circuit} can do?",
+      "date": "2026-12-04",
+      "youtube": "-I7ZtI7XI_0",
+      "instagram": "https://www.instagram.com/reel/Dgh3ob2RT-u/",
+      "cover": "img/covers/en/3-1.jpg"
+     },
+     "ru": {
+      "title": "Как записать всё, что умеет {схема}?",
+      "date": "2026-12-04",
+      "instagram": "https://www.instagram.com/reel/Dgh3312S-H9/",
+      "cover": "img/covers/ru/3-1.jpg"
+     }
+    }
+   ]
   },
   {
    "n": 4,
