@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "season": {
   "n": 1,
   "name": {
@@ -270,6 +270,24 @@
       "date": "2026-12-04",
       "instagram": "https://www.instagram.com/reel/Dgh3312S-H9/",
       "cover": "img/covers/ru/3-1.jpg"
+     }
+    },
+    {
+     "k": 2,
+     "id": "s1e3p2",
+     "access": "free",
+     "en": {
+      "title": "How many {rows} for two inputs?",
+      "date": "2026-12-05",
+      "youtube": "5fKXXEEyRPI",
+      "instagram": "https://www.instagram.com/reel/DgkdjfNBm7U/",
+      "cover": "img/covers/en/3-2.jpg"
+     },
+     "ru": {
+      "title": "Сколько {строк} у схемы с двумя входами?",
+      "date": "2026-12-05",
+      "instagram": "https://www.instagram.com/reel/Dgkd0oPJoT-/",
+      "cover": "img/covers/ru/3-2.jpg"
      }
     }
    ]
