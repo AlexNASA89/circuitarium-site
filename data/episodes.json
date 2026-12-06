@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-05",
+ "updated": "2026-12-06",
  "season": {
   "n": 1,
   "name": {
@@ -288,6 +288,18 @@
       "date": "2026-12-05",
       "instagram": "https://www.instagram.com/reel/Dgkd0oPJoT-/",
       "cover": "img/covers/ru/3-2.jpg"
+     }
+    },
+    {
+     "k": 3,
+     "id": "s1e3p3",
+     "access": "free",
+     "en": {
+      "title": "How is {OR} different from AND?",
+      "date": "2026-12-06",
+      "youtube": "RTYz6ZK3ouE",
+      "instagram": "https://www.instagram.com/reel/DgnTW9YIwqU/",
+      "cover": "img/covers/en/3-3.jpg"
      }
     }
    ]
