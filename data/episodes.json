@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "season": {
   "n": 1,
   "name": {
@@ -306,6 +306,24 @@
       "date": "2026-12-06",
       "instagram": "https://www.instagram.com/reel/DgnZta5Ac3z/",
       "cover": "img/covers/ru/3-3.jpg"
+     }
+    },
+    {
+     "k": 4,
+     "id": "s1e3p4",
+     "access": "free",
+     "en": {
+      "title": "What if one circuit {feeds another}?",
+      "date": "2026-12-07",
+      "youtube": "BXkh4Z3LLwY",
+      "instagram": "https://www.instagram.com/reel/DgpmfSmi7XT/",
+      "cover": "img/covers/en/3-4.jpg"
+     },
+     "ru": {
+      "title": "Выход одной схемы → {вход другой}?",
+      "date": "2026-12-07",
+      "instagram": "https://www.instagram.com/reel/DgpmwTkugA3/",
+      "cover": "img/covers/ru/3-4.jpg"
      }
     }
    ]
