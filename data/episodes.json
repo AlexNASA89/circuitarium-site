@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "season": {
   "n": 1,
   "name": {
@@ -324,6 +324,24 @@
       "date": "2026-12-07",
       "instagram": "https://www.instagram.com/reel/DgpmwTkugA3/",
       "cover": "img/covers/ru/3-4.jpg"
+     }
+    },
+    {
+     "k": 5,
+     "id": "s1e3p5",
+     "access": "free",
+     "en": {
+      "title": "A circuit from {any table}?",
+      "date": "2026-12-08",
+      "youtube": "T2WBln-8TVc",
+      "instagram": "https://www.instagram.com/reel/DgsLI4mtYfc/",
+      "cover": "img/covers/en/3-5.jpg"
+     },
+     "ru": {
+      "title": "Схема по {любой таблице}?",
+      "date": "2026-12-08",
+      "instagram": "https://www.instagram.com/reel/DgsLa6eB9cu/",
+      "cover": "img/covers/ru/3-5.jpg"
      }
     }
    ]
