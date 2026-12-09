@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "season": {
   "n": 1,
   "name": {
@@ -342,6 +342,24 @@
       "date": "2026-12-08",
       "instagram": "https://www.instagram.com/reel/DgsLa6eB9cu/",
       "cover": "img/covers/ru/3-5.jpg"
+     }
+    },
+    {
+     "k": 6,
+     "id": "s1e3p6",
+     "access": "free",
+     "en": {
+      "title": "Who invented the {rules of circuits}?",
+      "date": "2026-12-09",
+      "youtube": "SQwn0NnQA5U",
+      "instagram": "https://www.instagram.com/reel/Dguv_XfhZWT/",
+      "cover": "img/covers/en/3-6.jpg"
+     },
+     "ru": {
+      "title": "Кто придумал {правила схем}?",
+      "date": "2026-12-09",
+      "instagram": "https://www.instagram.com/reel/DguwP1ygGG5/",
+      "cover": "img/covers/ru/3-6.jpg"
      }
     }
    ]
