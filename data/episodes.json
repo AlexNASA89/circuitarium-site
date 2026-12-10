@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "season": {
   "n": 1,
   "name": {
@@ -371,7 +371,19 @@
     "ru": "Двоичные числа"
    },
    "parts": 5,
-   "published": []
+   "published": [
+    {
+     "k": 1,
+     "id": "s1e4p1",
+     "access": "free",
+     "en": {
+      "title": "How do you get {200} from 0 and 1?",
+      "date": "2026-12-10",
+      "instagram": "https://www.instagram.com/reel/DgxVeHfBKbg/",
+      "cover": "img/covers/en/4-1.jpg"
+     }
+    }
+   ]
   },
   {
    "n": 5,
