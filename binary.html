@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary counter — Circuitarium</title>
+<meta name="description" content="Tap to count in binary. Flip switches, watch the carry ripple, hear the number as music. A small toy from Circuitarium, the 3D video course on how a chip works.">
+<meta property="og:title" content="Binary counter — Circuitarium">
+<meta property="og:description" content="Tap to count in binary: 4 or 8 switches, a carry ripple and a tune that is the number.">
+<meta name="theme-color" content="#0b0e15">
+<link rel="icon" type="image/png" href="brand/icon_64.png">
+<style>
+  :root {
+    --bg:#0b0e15; --panel:#121724; --panel2:#19202f; --line:#222a3b; --line2:#313b52;
+    --ink:#eef1f6; --dim:#99a3b5; --mute:#5f6a80;
+    --red:#ff5d52; --blue:#4a7dff;
+    --bar:56px; --r:16px;
+    --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.5 var(--font); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; text-decoration:none; }
+  button, input { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; border-radius:6px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ── top bar (same as index.html) ── */
+  .bar { position:sticky; top:0; z-index:30; background:rgba(11,14,21,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .bar .wrap { display:flex; align-items:center; gap:10px; height:var(--bar); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
+  .brand img { width:28px; height:auto; display:block; }
+  .lang { margin-left:auto; display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
+  .lang button { min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
+  .lang button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+
+  /* ── stage ── */
+  .stage { min-height:calc(100vh - var(--bar) - 1px); min-height:calc(100dvh - var(--bar) - 1px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+           gap:clamp(6px,1.5vh,16px); padding:10px 12px 12px; touch-action:manipulation; cursor:pointer; }
+  .col { width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; gap:inherit; }
+  .stage .eyebrow { text-align:center; }
+
+  .box { position:relative; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 8px 8px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  .lane { height:10px; }
+  .row, .pv { display:grid; gap:4px; }
+  .tile { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:5/7; max-height:18vh; border-radius:8px;
+          background:var(--bg); border:1.5px solid var(--line2); color:var(--blue); font-weight:800; line-height:1; cursor:pointer;
+          font-size:clamp(28px,11vw,72px); user-select:none; -webkit-user-select:none; overflow:hidden;
+          box-shadow:inset 0 -8px 16px rgba(0,0,0,.4); transition:border-color .15s, box-shadow .15s; }
+  .row.b8 .tile { font-size:clamp(22px,6vw,48px); border-radius:7px; max-height:14vh; min-height:56px; }
+  .tile::after { content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(0,0,0,.65); pointer-events:none; }
+  .tile.one { color:var(--red); border-color:var(--red); box-shadow:inset 0 0 16px rgba(255,93,82,.28), inset 0 -8px 16px rgba(0,0,0,.35); }
+  .tile span { display:block; }
+  .tile.flip span { animation:flip .22s ease-out; }
+  @keyframes flip { 0% { transform:scaleY(.1); opacity:.2; } 100% { transform:none; opacity:1; } }
+  .box.pulse { animation:pulse .6s ease-out; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,93,82,.6); } 100% { box-shadow:0 0 0 18px rgba(255,93,82,0); } }
+  .pv { margin-top:6px; text-align:center; color:var(--dim); font-size:clamp(11px,3.4vw,15px); font-weight:700; }
+  .pv.b8 { font-size:clamp(10px,2.9vw,14px); }
+  .pv .on { color:var(--ink); }
+  .dot { position:absolute; top:2px; left:0; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; background:var(--red);
+         box-shadow:0 0 8px rgba(255,93,82,.8); opacity:0; transition:transform .07s linear, opacity .15s; pointer-events:none; }
+
+  .dec { font-size:clamp(64px,22vw,140px); font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .sum { color:var(--dim); font-size:15px; font-weight:600; text-align:center; min-height:1.5em; }
+  .sum b { color:var(--red); font-weight:700; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line2);
+         background:var(--panel); font-weight:700; font-size:15px; cursor:pointer; white-space:nowrap; transition:border-color .2s, background .2s, transform .1s; }
+  .btn:hover { border-color:#4a5672; }
+  .btn:active { transform:scale(.97); }
+  .btn.main { height:56px; min-width:160px; font-size:22px; font-weight:800; background:var(--red); border-color:var(--red); color:#14080a; }
+  .btn.main:hover { background:#ff7167; border-color:#ff7167; }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+  .seg { display:flex; align-items:center; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
+  .seg button { min-width:44px; height:38px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:15px; font-weight:800; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .seg span { padding:0 10px 0 6px; color:var(--dim); font-size:13px; font-weight:700; }
+  .tog i { position:relative; width:26px; height:14px; border-radius:7px; background:var(--line2); flex:none; transition:background .15s; }
+  .tog i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--dim); transition:transform .15s, background .15s; }
+  .tog[aria-pressed="true"] { border-color:#55607a; }
+  .tog[aria-pressed="true"] i { background:rgba(255,93,82,.35); }
+  .tog[aria-pressed="true"] i::after { transform:translateX(12px); background:var(--red); }
+  .vol { flex:0 1 96px; min-width:64px; width:96px; height:44px; accent-color:var(--red); cursor:pointer; background:transparent; }
+  .vol[hidden], .snd[hidden] { display:none; }
+  .hint { color:var(--dim); font-size:13px; text-align:center; min-height:1.5em; }
+  .hint.max { color:var(--ink); font-weight:600; }
+  .back { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--dim); font-size:14px; font-weight:600; }
+  .back:hover { color:var(--ink); }
+
+  .fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:40; }
+  .fx i { position:absolute; top:-14px; width:9px; height:9px; border-radius:2px; animation:fall 1.2s ease-in forwards; }
+  @keyframes fall { 0% { transform:translateY(0) rotate(0); opacity:1; } 100% { transform:translateY(70vh) rotate(260deg); opacity:0; } }
+
+  @media (max-width:400px) { #sndRow { gap:6px; } #sndRow .tog { padding:0 12px; gap:6px; } .hint { font-size:12px; } }
+  @media (min-width:900px) {
+    .wrap { padding:0 28px; }
+    :root { --bar:64px; }
+    .brand { font-size:16px; }
+    .box { padding:0 12px 12px; }
+    .row, .pv { gap:8px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .tile.flip span, .box.pulse { animation:none; }
+    .tile, .btn, .tog i, .tog i::after { transition:none; }
+    .dot, .fx { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" id="brand" href="index.html"><img src="brand/icon_64.png" alt="" width="28" height="23"><span>CIRCUITARIUM</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+  </div>
+</div></header>
+
+<main class="stage" id="stage">
+  <div class="col">
+    <p class="eyebrow" id="eyebrow">Tap to count in binary</p>
+    <div class="box" id="box">
+      <div class="lane" aria-hidden="true"></div>
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <div class="row" id="row"></div>
+      <div class="pv" id="pv" aria-hidden="true"></div>
+    </div>
+    <div aria-hidden="true" class="dec" id="dec">0</div>
+    <div aria-hidden="true" class="sum" id="sum"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+    <button class="btn main" type="button" id="plus">+1</button>
+    <div class="ctl">
+      <button class="btn" type="button" id="minus">−1</button>
+      <button class="btn" type="button" id="reset">Reset</button>
+      <div class="seg" role="group" id="bitsGroup" aria-label="Bits">
+        <button type="button" data-bits="4" aria-pressed="true">4</button>
+        <button type="button" data-bits="8" aria-pressed="false">8</button>
+        <span id="bitsWord">bits</span>
+      </div>
+    </div>
+    <div class="ctl snd" id="sndRow">
+      <button class="btn tog" type="button" id="sound" aria-pressed="true"><span id="soundT">Sound</span><i aria-hidden="true"></i></button>
+      <button class="btn tog" type="button" id="music" aria-pressed="false"><span id="musicT">Music</span><i aria-hidden="true"></i></button>
+      <input class="vol" type="range" id="vol" min="0" max="100" step="1" value="60" aria-label="Volume" hidden>
+    </div>
+    <p class="hint" id="hint">4 bits count to 15, 8 bits to 255, then back to 0</p>
+    <a class="back" id="back" href="index.html">← Watch the course</a>
+  </div>
+</main>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script>
+/* Circuitarium binary counter. One file, no network. Settings live in localStorage "cx-bin". */
+(() => {
+const T = {
+  en: {
+    title:"Binary counter — Circuitarium",
+    desc:"Tap to count in binary. Flip switches, watch the carry ripple, hear the number as music. A small toy from Circuitarium, the 3D video course on how a chip works.",
+    eyebrow:"Tap to count in binary", reset:"Reset", bits:"bits", bitsGroup:"Bits", sound:"Sound", music:"Music", vol:"Volume",
+    hint:"4 bits count to 15, 8 bits to 255, then back to 0", zeros:"all zeros = 0", back:"← Watch the course",
+    max:m => `All switches on: ${m}. One more tap and it starts over.`,
+    bit:(v, on) => `Bit ${v}: ${on ? "on" : "off"}`, lang:"Language", minus:"Minus one", plus:"Plus one"
+  },
+  ru: {
+    title:"Двоичный счётчик — Circuitarium",
+    desc:"Нажимайте и считайте в двоичной системе. Переключайте биты, смотрите перенос и слушайте число как музыку. Маленькая игрушка от Circuitarium, 3D-видеокурса о том, как работает чип.",
+    eyebrow:"Жми и считай в двоичной", reset:"Сброс", bits:"бит", bitsGroup:"Биты", sound:"Звук", music:"Музыка", vol:"Громкость",
+    hint:"4 бита считают до 15, 8 бит до 255, потом снова 0", zeros:"все нули = 0", back:"← Смотреть курс",
+    max:m => `Все включены: ${m}. Ещё нажатие, и счёт начнётся с нуля.`,
+    bit:(v, on) => `Бит ${v}: ${on ? "включён" : "выключен"}`, lang:"Язык", minus:"Минус один", plus:"Плюс один"
+  }
+};
+const $ = s => document.querySelector(s);
+const STEP_MS = 70, BPM = 92;
+/* C major pentatonic, one note per bit, bit0 lowest: C4 D4 E4 G4 A4 C5 D5 E5 */
+const NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function pickLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "ru" || q === "en") return q;
+  try { const s = localStorage.getItem("cx-lang"); if (s === "ru" || s === "en") return s; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ru") ? "ru" : "en";
+}
+
+/* ── state ── */
+const S = { bits:4, n:0, sound:true, music:false, vol:60 };
+try {
+  const s = JSON.parse(localStorage.getItem("cx-bin") || "{}");
+  if (s.bits === 8) S.bits = 8;
+  if (Number.isInteger(s.n) && s.n >= 0) S.n = s.n % (1 << S.bits);
+  if (s.sound === false) S.sound = false;
+  if (s.music === true) S.music = true;
+  if (Number.isFinite(s.vol) && s.vol >= 0 && s.vol <= 100) S.vol = Math.round(s.vol);
+} catch (e) {}
+const save = () => { try { localStorage.setItem("cx-bin", JSON.stringify(S)); } catch (e) {} };
+let lang = pickLang();
+const max = () => (1 << S.bits) - 1;
+
+/* ── audio (WebAudio only, made in code) ── */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null, master, sfx, mus, comp, audioOk = !!AC;
+function ensureAudio() {
+  if (!audioOk) return false;
+  try {
+    if (!ac) {
+      ac = new AC();
+      comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = S.vol / 100; master.connect(comp);
+      sfx = ac.createGain(); sfx.gain.value = 1; sfx.connect(master);
+      mus = ac.createGain(); mus.gain.value = 1; mus.connect(master);
+    }
+    if (ac.state !== "running" && ac.state !== "closed" && !document.hidden) { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+    return true;
+  } catch (e) { audioOk = false; $("#sndRow").hidden = true; return false; }
+}
+function tone(dest, type, freq, t, dur, peak, filter) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  if (filter) { const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filter; o.connect(f).connect(g); }
+  else o.connect(g);
+  g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
+}
+function click(bit, on, delay) {
+  if (!S.sound || !ac) return;
+  try { tone(sfx, "triangle", NOTES[bit] * 2, ac.currentTime + (delay || 0), 0.09, on ? 0.18 : 0.144); } catch (e) {}
+}
+function blip() { if (S.sound && ac) try { tone(sfx, "triangle", 130.81, ac.currentTime, 0.14, 0.18); } catch (e) {} }
+function fanfare(delay) {
+  if (!S.sound || !ac) return;
+  try { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(sfx, "triangle", f, ac.currentTime + (delay || 0) + i * 0.09, 0.16, 0.16)); } catch (e) {}
+}
+
+/* music: the tune is the number. 8 eighth-note steps walk the bits right to left; a 1 plays, a 0 rests. */
+let schedId = 0, nextT = 0, stepI = 0;
+const eighth = 60 / BPM / 2;
+function scheduler() {
+  if (!ac) return;
+  const now = ac.currentTime;
+  if (nextT < now) nextT = now + 0.05;
+  while (nextT < now + 0.1) {
+    const s = stepI % 8, bit = s % S.bits;
+    try {
+      if ((S.n >> bit) & 1) tone(mus, "square", NOTES[bit], nextT, 0.16, 0.05, 1200);
+      if (s === 0 || s === 4) tone(mus, "sine", (S.n & 1) ? 98.00 : 65.41, nextT, eighth * 1.8, 0.12);
+    } catch (e) {}
+    nextT += eighth; stepI++;
+  }
+}
+function startMusic() {
+  if (schedId || !ensureAudio()) return;
+  nextT = ac.currentTime + 0.06; stepI = 0;
+  schedId = setInterval(scheduler, 25); scheduler();
+}
+function stopMusic() { clearInterval(schedId); schedId = 0; }
+document.addEventListener("visibilitychange", () => {
+  if (!ac) return;
+  try { const p = document.hidden ? ac.suspend() : (S.sound || S.music) ? ac.resume() : null; if (p && p.catch) p.catch(() => {}); } catch (e) {}
+});
+/* every gesture: wake audio, and start saved music on the first one (never on load) */
+const gesture = () => { if (!ensureAudio()) return; if (S.music) startMusic(); };
+document.addEventListener("click", gesture, true);
+document.addEventListener("keydown", gesture, true);
+
+function buzz(p) { if (reduced() || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) {} }
+
+/* ── tiles ── */
+const row = $("#row"), pv = $("#pv"), box = $("#box"), dot = $("#dot");
+let tiles = [], pvs = [], shown = 0, timers = [], hintTimer = 0;
+function build() {
+  const cols = `repeat(${S.bits},minmax(0,1fr))`;
+  row.style.gridTemplateColumns = pv.style.gridTemplateColumns = cols;
+  row.classList.toggle("b8", S.bits === 8); pv.classList.toggle("b8", S.bits === 8);
+  row.innerHTML = ""; pv.innerHTML = ""; tiles = []; pvs = [];
+  for (let i = S.bits - 1; i >= 0; i--) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tile"; b.dataset.bit = i; b.innerHTML = "<span>0</span>";
+    row.appendChild(b); tiles[i] = b;
+    const p = document.createElement("div"); p.textContent = 1 << i; pv.appendChild(p); pvs[i] = p;
+  }
+  shown = S.n;
+  for (let i = 0; i < S.bits; i++) setTile(i, (S.n >> i) & 1, false);
+}
+function setTile(i, v, anim) {
+  const b = tiles[i]; if (!b) return;
+  b.classList.toggle("one", !!v);
+  b.firstChild.textContent = v ? "1" : "0";
+  b.setAttribute("aria-pressed", v ? "true" : "false");
+  b.setAttribute("aria-label", T[lang].bit(1 << i, v));
+  pvs[i].classList.toggle("on", !!v);
+  shown = v ? (shown | (1 << i)) : (shown & ~(1 << i));
+  if (anim && !reduced()) { b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); }
+}
+function dotTo(i, instant) {
+  const b = tiles[i]; if (!b) return;
+  const x = b.offsetLeft + b.offsetWidth / 2;
+  if (instant) { dot.style.transition = "none"; dot.style.transform = `translateX(${x}px)`; void dot.offsetWidth; dot.style.transition = ""; }
+  else dot.style.transform = `translateX(${x}px)`;
+}
+function snap() {
+  timers.forEach(clearTimeout); timers = [];
+  dot.style.opacity = 0;
+  for (let i = 0; i < S.bits; i++) { const v = (S.n >> i) & 1; if (((shown >> i) & 1) !== v) setTile(i, v, false); }
+}
+
+/* ── texts ── */
+let liveTimer = 0;
+function numbers() {
+  const t = T[lang], parts = [];
+  for (let i = S.bits - 1; i >= 0; i--) if ((S.n >> i) & 1) parts.push(1 << i);
+  $("#dec").textContent = S.n;
+  $("#sum").innerHTML = parts.length ? parts.map(p => `<b>${p}</b>`).join(" + ") + ` = ${S.n}` : t.zeros;
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { $("#live").textContent = parts.length ? `${S.n}, ${parts.join(" + ")}` : t.zeros; }, 250);
+}
+function texts() {
+  const t = T[lang];
+  document.documentElement.lang = lang; document.title = t.title;
+  document.querySelector('meta[name="description"]').setAttribute("content", t.desc);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $(".lang").setAttribute("aria-label", t.lang);
+  $("#eyebrow").textContent = t.eyebrow;
+  $("#reset").textContent = t.reset;
+  $("#bitsWord").textContent = t.bits;
+  $("#bitsGroup").setAttribute("aria-label", t.bitsGroup);
+  $("#soundT").textContent = t.sound; $("#musicT").textContent = t.music;
+  $("#vol").setAttribute("aria-label", t.vol);
+  $("#plus").setAttribute("aria-label", t.plus); $("#minus").setAttribute("aria-label", t.minus);
+  $("#back").textContent = t.back;
+  const home = "index.html?lang=" + lang;
+  $("#back").href = home; $("#brand").href = home;
+  const h = $("#hint");
+  if (!h.classList.contains("max")) h.textContent = t.hint; else h.textContent = t.max(max());
+  for (let i = 0; i < S.bits; i++) tiles[i].setAttribute("aria-label", t.bit(1 << i, (shown >> i) & 1));
+  numbers();
+}
+function controls() {
+  document.querySelectorAll("#bitsGroup button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.bits === S.bits));
+  $("#sound").setAttribute("aria-pressed", S.sound); $("#music").setAttribute("aria-pressed", S.music);
+  $("#vol").hidden = !(S.sound || S.music); $("#vol").value = S.vol;
+  if (!audioOk) $("#sndRow").hidden = true;
+}
+
+/* ── celebration at max ── */
+function celebrate(delay) {
+  timers.push(setTimeout(() => {
+    fanfare(0); buzz([10, 40, 10, 40, 30]);
+    const h = $("#hint"); h.classList.add("max"); h.textContent = T[lang].max(max());
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { h.classList.remove("max"); h.textContent = T[lang].hint; }, 3000);
+    if (reduced()) return;
+    box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+    const fx = $("#fx"), cols = ["#ff5d52", "#4a7dff", "#eef1f6"], r = box.getBoundingClientRect();
+    for (let k = 0; k < 14; k++) {
+      const i = document.createElement("i");
+      i.style.left = (r.left + Math.random() * r.width) + "px";
+      i.style.top = (r.top - 10 + Math.random() * 20) + "px";
+      i.style.background = cols[k % 3];
+      i.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+      fx.appendChild(i);
+      setTimeout(() => i.remove(), 1600);
+    }
+  }, delay));
+}
+function clearMaxHint() {
+  const h = $("#hint");
+  if (h.classList.contains("max")) { clearTimeout(hintTimer); h.classList.remove("max"); h.textContent = T[lang].hint; }
+}
+
+/* ── actions ── */
+function step(d) {
+  snap();
+  const from = S.n;
+  S.n = (S.n + d + (1 << S.bits)) % (1 << S.bits);
+  const changed = [];
+  for (let i = 0; i < S.bits; i++) if (((from ^ S.n) >> i) & 1) changed.push(i);   // right to left
+  numbers(); save(); buzz(8);
+  if (S.n !== max()) clearMaxHint();
+  if (reduced()) {
+    changed.forEach((i, k) => { setTile(i, (S.n >> i) & 1, false); click(i, (S.n >> i) & 1, k * 0.035); });
+  } else {
+    if (changed.length > 1) { dotTo(changed[0], true); dot.style.opacity = 1; }
+    changed.forEach((i, k) => timers.push(setTimeout(() => {
+      const v = (S.n >> i) & 1;
+      setTile(i, v, true); click(i, v);
+      if (changed.length > 1) dotTo(i);
+      if (k === changed.length - 1) timers.push(setTimeout(() => { dot.style.opacity = 0; }, 160));
+    }, k * STEP_MS)));
+  }
+  if (S.n === max() && d > 0) celebrate(reduced() ? 0 : changed.length * STEP_MS);
+}
+function flipBit(i) {
+  if (i >= S.bits) return;
+  snap();
+  S.n ^= (1 << i);
+  const v = (S.n >> i) & 1;
+  setTile(i, v, true); click(i, v);
+  numbers(); save(); buzz(8);
+  if (S.n === max()) celebrate(0); else clearMaxHint();
+}
+function reset() {
+  snap();
+  S.n = 0;
+  for (let i = 0; i < S.bits; i++) if ((shown >> i) & 1) setTile(i, 0, true);
+  blip(); numbers(); save(); buzz(8); clearMaxHint();
+}
+function setBits(b) {
+  if (b === S.bits) return;
+  snap();
+  S.bits = b; S.n = S.n % (1 << b);
+  build(); controls(); texts(); save(); clearMaxHint();
+}
+function toggleSound() { S.sound = !S.sound; controls(); save(); if (S.sound) ensureAudio(); }
+function toggleMusic() { S.music = !S.music; controls(); save(); if (S.music) startMusic(); else stopMusic(); }
+function setLang(L) {
+  if (L === lang) return;
+  lang = L;
+  try { localStorage.setItem("cx-lang", L); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set("lang", L); history.replaceState(null, "", u); } catch (e) {}
+  texts();
+}
+
+/* ── wiring ── */
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+row.addEventListener("click", e => { const b = e.target.closest(".tile"); if (b) flipBit(+b.dataset.bit); });
+$("#plus").onclick = () => step(1);
+$("#minus").onclick = () => step(-1);
+$("#reset").onclick = reset;
+document.querySelectorAll("#bitsGroup button").forEach(b => b.onclick = () => setBits(+b.dataset.bits));
+$("#sound").onclick = toggleSound;
+$("#music").onclick = toggleMusic;
+$("#vol").addEventListener("input", e => { S.vol = +e.target.value; if (master) master.gain.value = S.vol / 100; save(); });
+/* tap anywhere on the stage that is not a control = +1 (v1 behaviour) */
+$("#stage").addEventListener("click", e => { if (e.target.closest("button, a, input, label, .seg")) return; step(1); });
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  /* on the slider keep all keys; on a focused button/link leave Space/Enter to the element (no double count) */
+  if (e.target.closest && e.target.closest("input, select, textarea")) return;
+  if (e.target.closest && e.target.closest("button, a") && (k === " " || k === "Enter")) return;
+  if (k === " " || k === "Enter" || k === "ArrowUp" || k === "+" || k === "=") { e.preventDefault(); step(1); }
+  else if (k === "ArrowDown" || k === "-") { e.preventDefault(); step(-1); }
+  else if (k === "0" || k === "r" || k === "R") reset();
+  else if (/^[1-8]$/.test(k)) flipBit(+k - 1);
+  else if (k === "m" || k === "M") toggleMusic();
+  else if (k === "s" || k === "S") toggleSound();
+});
+
+build(); controls(); texts();
+})();
+</script>
+</body>
+</html>

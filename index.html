@@ -36,8 +36,17 @@
   .lang button { min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
   .lang button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
 
+  /* ── try-it pill (binary counter) ── */
+  .try { display:inline-flex; align-items:center; gap:10px; min-height:44px; margin-top:14px; padding:6px 16px 6px 8px; border-radius:999px; background:var(--panel); border:1px solid var(--line2); font-size:14px; font-weight:700; max-width:100%; }
+  .try:hover { border-color:#55607a; }
+  .try-bits { display:flex; gap:3px; }
+  .try-bits i { width:20px; height:28px; display:grid; place-items:center; border-radius:5px; background:var(--bg); font-style:normal; font-weight:900; font-size:14px; color:var(--red); }
+  .try-bits i.z { color:var(--blue); }
+  .try b { color:var(--dim); }
+  @media (max-width:400px) { .try { gap:8px; font-size:13px; padding:6px 12px 6px 6px; } .try-bits { gap:2px; } .try-bits i { width:17px; font-size:13px; } }
+
   /* ── hero ── */
-  .hero { position:relative; padding:36px 0 30px; display:grid; gap:26px; align-items:center; }
+  .hero { position:relative; padding:22px 0 30px; display:grid; gap:26px; align-items:center; }
   h1 { font-size:clamp(34px,8.6vw,64px); line-height:1.02; letter-spacing:-.025em; font-weight:800; margin-top:12px; text-wrap:balance; }
   h1 em { font-style:normal; color:var(--red); }
   .lead { color:var(--dim); font-size:17px; line-height:1.55; margin-top:16px; max-width:33em; }
@@ -167,7 +176,7 @@
     .wrap { padding:0 28px; }
     :root { --bar:64px; }
     .brand { font-size:16px; }
-    .hero { grid-template-columns:1.25fr .75fr; padding:72px 0 60px; gap:40px; }
+    .hero { grid-template-columns:1.25fr .75fr; padding:48px 0 60px; gap:40px; }
     .lead { font-size:19px; }
     .switch { width:300px; }
     .cells { gap:8px; }
@@ -222,6 +231,7 @@
 
 <main id="top">
   <div class="wrap">
+    <a class="try" id="try" href="binary.html"><span class="try-bits" aria-hidden="true"><i>1</i><i class="z">0</i><i>1</i><i>1</i></span><span id="try-t">Try it: count in binary</span><b aria-hidden="true">→</b></a>
     <section class="hero">
       <div>
         <p class="eyebrow" data-t="eyebrow"></p>
@@ -295,7 +305,7 @@ const T = {
     waitTitle:"This part is coming soon in English", otherLead:"Already out in Russian:", otherAlso:"In Russian:",
     lockTitle:"Members only", lockBtn:"Register to watch", views:"views", likes:"likes",
     followH:"New part every day", followP:"The course comes out on YouTube and Instagram, one part at a time. Follow where you watch.",
-    help:"Want to help the project — with an idea, advice or your skills? Write to us: <a href=\"mailto:info@circuitarium.com\">info@circuitarium.com</a>. We read every message.", privacy:"Privacy", other:"ru", langName:{en:"English",ru:"Russian"}, watch:"Watch", close:"Close"
+    help:"Want to help the project — with an idea, advice or your skills? Write to us: <a href=\"mailto:info@circuitarium.com\">info@circuitarium.com</a>. We read every message.", privacy:"Privacy", other:"ru", langName:{en:"English",ru:"Russian"}, watch:"Watch", close:"Close", tryIt:"Try it: count in binary"
   },
   ru: {
     title:"Circuitarium — как работает чип", eyebrow:"3D-видеокурс", h1:"Как работает чип: <em>один выключатель за раз.</em>",
@@ -305,7 +315,7 @@ const T = {
     waitTitle:"Эта часть скоро выйдет на русском", otherLead:"Уже вышла на английском:", otherAlso:"На английском:",
     lockTitle:"Только для участников", lockBtn:"Зарегистрироваться", views:"просмотров", likes:"лайков",
     followH:"Новая часть каждый день", followP:"Курс выходит в Instagram и на YouTube, по одной части. Подпишитесь там, где удобнее смотреть.",
-    help:"Хотите помочь проекту — идеей, советом или делом? Напишите нам: <a href=\"mailto:info@circuitarium.com\">info@circuitarium.com</a>. Мы читаем каждое письмо.", privacy:"Конфиденциальность", other:"en", langName:{en:"английском",ru:"русском"}, watch:"Смотреть", close:"Закрыть"
+    help:"Хотите помочь проекту — идеей, советом или делом? Напишите нам: <a href=\"mailto:info@circuitarium.com\">info@circuitarium.com</a>. Мы читаем каждое письмо.", privacy:"Конфиденциальность", other:"en", langName:{en:"английском",ru:"русском"}, watch:"Смотреть", close:"Закрыть", tryIt:"Пощёлкай: двоичный счётчик"
   }
 };
 const $ = (s, r = document) => r.querySelector(s);
@@ -327,6 +337,8 @@ function pickLang() {
   return (navigator.language || "en").toLowerCase().startsWith("ru") ? "ru" : "en";
 }
 const CX = window.CX = { data:null, lang:pickLang(), live:[] };
+function applyTry() { $("#try-t").textContent = T[CX.lang].tryIt; $("#try").href = "binary.html?lang=" + CX.lang; }
+applyTry();
 
 function linkChips(v, lang) {
   let h = "";
@@ -396,6 +408,7 @@ function render() {
   const list = [["en", row(ch.en.youtube, "i-yt", "YouTube", "@Circuitarium", "EN")], ["en", row(ch.en.instagram, "i-ig", "Instagram", "@circuitarium", "EN")], ["ru", row(ch.ru.instagram, "i-ig", "Instagram", "@circuitarium_rus", "RU")]];
   $("#channels").innerHTML = list.sort((a, b) => (b[0] === L) - (a[0] === L)).map(x => x[1]).join("");
   watchMap();
+  applyTry();
 }
 
 /* light the cell of the episode in view */
@@ -414,6 +427,7 @@ function setLang(L) {
   CX.lang = L;
   try { localStorage.setItem("cx-lang", L); } catch (e) {}
   const u = new URL(location.href); u.searchParams.set("lang", L); history.replaceState(null, "", u);
+  applyTry();
   render();
   document.dispatchEvent(new CustomEvent("cx:lang", { detail:{ lang:L } }));
 }
