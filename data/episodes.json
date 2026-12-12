@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "season": {
   "n": 1,
   "name": {
@@ -404,6 +404,24 @@
       "date": "2026-12-11",
       "instagram": "https://www.instagram.com/reel/Dgz6AyqhYUV/",
       "cover": "img/covers/ru/4-2.jpg"
+     }
+    },
+    {
+     "k": 3,
+     "id": "s1e4p3",
+     "access": "free",
+     "en": {
+      "title": "How do you read {1011}?",
+      "date": "2026-12-12",
+      "youtube": "axMHL2vQvoc",
+      "instagram": "https://www.instagram.com/reel/Dg2e5-xvGoF/",
+      "cover": "img/covers/en/4-3.jpg"
+     },
+     "ru": {
+      "title": "Как прочитать {1011}?",
+      "date": "2026-12-12",
+      "instagram": "https://www.instagram.com/reel/Dg2fWP6zPuX/",
+      "cover": "img/covers/ru/4-3.jpg"
      }
     }
    ]
