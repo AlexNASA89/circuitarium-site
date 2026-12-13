@@ -11,7 +11,8 @@ const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const SC = { 0: "#f2f4f8", 1: "#ff5d52", 2: "#ff8c2a", 3: "#ffd23f", 4: "#2ecc71", 5: "#3ec6ff", 6: "#4a7dff", 7: "#9b5cff" };
 const LT = { 5: "#5fa8c4", 6: "#6f8fe0", 7: "#9a7be0" };   /* unreleased series: muted tint of the series colour */
 /* the part's own video (episodes.json lang block "video", added by site_sync once the part is public). No embeds. */
-const vsrc = x => x && x.v && x.v.video ? "/" + String(x.v.video).replace(/^\//, "") : "";
+/* MEDIA_ABS_OK */
+const vsrc = x => { const v = x && x.v && x.v.video ? String(x.v.video) : ""; return !v ? "" : /^https:\/\//.test(v) ? v : "/" + v.replace(/^\//, ""); };
 const SIM = 24, SIM_D = 144;
 
 const ruPl = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
