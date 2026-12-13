@@ -195,13 +195,15 @@
       "date": "2026-11-29",
       "youtube": "2EthNPbTJA4",
       "instagram": "https://www.instagram.com/reel/DgU_9MWBpaW/",
-      "cover": "img/covers/en/2-2.jpg"
+      "cover": "img/covers/en/2-2.jpg",
+      "video": "media/en/2-2.mp4"
      },
      "ru": {
       "title": "Как превратить {единицу в ноль}?",
       "date": "2026-11-29",
       "instagram": "https://www.instagram.com/reel/DgVBdJIqn1D/",
-      "cover": "img/covers/ru/2-2.jpg"
+      "cover": "img/covers/ru/2-2.jpg",
+      "video": "media/ru/2-2.mp4"
      }
     },
     {
@@ -213,13 +215,15 @@
       "date": "2026-11-30",
       "youtube": "-HxLyW31cXo",
       "instagram": "https://www.instagram.com/reel/DgXlF6cAZPh/",
-      "cover": "img/covers/en/2-3.jpg"
+      "cover": "img/covers/en/2-3.jpg",
+      "video": "media/en/2-3.mp4"
      },
      "ru": {
       "title": "Как понять, что нажаты {обе кнопки}?",
       "date": "2026-11-30",
       "instagram": "https://www.instagram.com/reel/DgXkvGTtui7/",
-      "cover": "img/covers/ru/2-3.jpg"
+      "cover": "img/covers/ru/2-3.jpg",
+      "video": "media/ru/2-3.mp4"
      }
     },
     {
@@ -231,13 +235,15 @@
       "date": "2026-12-01",
       "youtube": "8GVtBK0nfaE",
       "instagram": "https://www.instagram.com/reel/DgaKNT3TP8l/",
-      "cover": "img/covers/en/2-4.jpg"
+      "cover": "img/covers/en/2-4.jpg",
+      "video": "media/en/2-4.mp4"
      },
      "ru": {
       "title": "Почему в «И» {шесть} транзисторов?",
       "date": "2026-12-01",
       "instagram": "https://www.instagram.com/reel/DgaKh8xsJVX/",
-      "cover": "img/covers/ru/2-4.jpg"
+      "cover": "img/covers/ru/2-4.jpg",
+      "video": "media/ru/2-4.mp4"
      }
     },
     {
@@ -249,13 +255,15 @@
       "date": "2026-12-03",
       "youtube": "iV4MZcCL_Mg",
       "instagram": "https://www.instagram.com/reel/Dggs_YPSHtZ/",
-      "cover": "img/covers/en/2-5.jpg"
+      "cover": "img/covers/en/2-5.jpg",
+      "video": "media/en/2-5.mp4"
      },
      "ru": {
       "title": "Схема, которой хватит {одной кнопки}?",
       "date": "2026-12-03",
       "instagram": "https://www.instagram.com/reel/DggsedCs8RW/",
-      "cover": "img/covers/ru/2-5.jpg"
+      "cover": "img/covers/ru/2-5.jpg",
+      "video": "media/ru/2-5.mp4"
      }
     }
    ]
@@ -277,13 +285,15 @@
       "date": "2026-12-04",
       "youtube": "-I7ZtI7XI_0",
       "instagram": "https://www.instagram.com/reel/Dgh3ob2RT-u/",
-      "cover": "img/covers/en/3-1.jpg"
+      "cover": "img/covers/en/3-1.jpg",
+      "video": "media/en/3-1.mp4"
      },
      "ru": {
       "title": "Как записать всё, что умеет {схема}?",
       "date": "2026-12-04",
       "instagram": "https://www.instagram.com/reel/Dgh3312S-H9/",
-      "cover": "img/covers/ru/3-1.jpg"
+      "cover": "img/covers/ru/3-1.jpg",
+      "video": "media/ru/3-1.mp4"
      }
     },
     {
@@ -295,13 +305,15 @@
       "date": "2026-12-05",
       "youtube": "5fKXXEEyRPI",
       "instagram": "https://www.instagram.com/reel/DgkdjfNBm7U/",
-      "cover": "img/covers/en/3-2.jpg"
+      "cover": "img/covers/en/3-2.jpg",
+      "video": "media/en/3-2.mp4"
      },
      "ru": {
       "title": "Сколько {строк} у схемы с двумя входами?",
       "date": "2026-12-05",
       "instagram": "https://www.instagram.com/reel/Dgkd0oPJoT-/",
-      "cover": "img/covers/ru/3-2.jpg"
+      "cover": "img/covers/ru/3-2.jpg",
+      "video": "media/ru/3-2.mp4"
      }
     },
     {
@@ -313,13 +325,15 @@
       "date": "2026-12-06",
       "youtube": "RTYz6ZK3ouE",
       "instagram": "https://www.instagram.com/reel/DgnTW9YIwqU/",
-      "cover": "img/covers/en/3-3.jpg"
+      "cover": "img/covers/en/3-3.jpg",
+      "video": "media/en/3-3.mp4"
      },
      "ru": {
       "title": "Чем {«ИЛИ»} отличается от «И»?",
       "date": "2026-12-06",
       "instagram": "https://www.instagram.com/reel/DgnZta5Ac3z/",
-      "cover": "img/covers/ru/3-3.jpg"
+      "cover": "img/covers/ru/3-3.jpg",
+      "video": "media/ru/3-3.mp4"
      }
     },
     {
@@ -331,13 +345,15 @@
       "date": "2026-12-07",
       "youtube": "BXkh4Z3LLwY",
       "instagram": "https://www.instagram.com/reel/DgpmfSmi7XT/",
-      "cover": "img/covers/en/3-4.jpg"
+      "cover": "img/covers/en/3-4.jpg",
+      "video": "media/en/3-4.mp4"
      },
      "ru": {
       "title": "Выход одной схемы → {вход другой}?",
       "date": "2026-12-07",
       "instagram": "https://www.instagram.com/reel/DgpmwTkugA3/",
-      "cover": "img/covers/ru/3-4.jpg"
+      "cover": "img/covers/ru/3-4.jpg",
+      "video": "media/ru/3-4.mp4"
      }
     },
     {
@@ -355,7 +371,8 @@
       "title": "Схема по {любой таблице}?",
       "date": "2026-12-08",
       "instagram": "https://www.instagram.com/reel/DgsLa6eB9cu/",
-      "cover": "img/covers/ru/3-5.jpg"
+      "cover": "img/covers/ru/3-5.jpg",
+      "video": "media/ru/3-5.mp4"
      }
     },
     {
