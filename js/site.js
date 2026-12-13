@@ -10,7 +10,8 @@ const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
 const SC = { 0: "#f2f4f8", 1: "#ff5d52", 2: "#ff8c2a", 3: "#ffd23f", 4: "#2ecc71", 5: "#3ec6ff", 6: "#4a7dff", 7: "#9b5cff" };
 const LT = { 5: "#5fa8c4", 6: "#6f8fe0", 7: "#9a7be0" };   /* unreleased series: muted tint of the series colour */
-const MEDIA = { "s1e3p4:ru": "media/s1e3p4_ru.mp4" };
+/* the part's own video (episodes.json lang block "video", added by site_sync once the part is public). No embeds. */
+const vsrc = x => x && x.v && x.v.video ? "/" + String(x.v.video).replace(/^\//, "") : "";
 const SIM = 24, SIM_D = 144;
 
 const ruPl = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
@@ -31,6 +32,7 @@ const T = {
     coverLabel: (k, t, s) => `${k}. ${t}${s ? ". Просмотрено" : ""}`,
     endTitle: "Вы посмотрели всё, что вышло.", endText: "Новая часть выходит каждый день.", toCourse: "К курсу",
     footer: "Новая часть каждый день.", privacy: "Конфиденциальность", resetProgress: "Сбросить прогресс",
+    siteSoon: "Скоро на сайте", loadErr: "Не удалось загрузить видео", watchOn: "Смотреть:",
     alsoIG: "Также в Instagram", share: "Поделиться", cancel: "Отмена", nextIn: s => `Следующая часть через ${s}`,
     close: "Закрыть", sound: "Звук", prev: "Предыдущая", next: "Следующая", player: "Плеер",
     fail: "Не удалось загрузить список частей.", reload: "Обновить страницу", here: "вы здесь",
@@ -54,6 +56,7 @@ const T = {
     coverLabel: (k, t, s) => `${k}. ${t}${s ? ". Watched" : ""}`,
     endTitle: "You have watched everything released.", endText: "A new part comes out every day.", toCourse: "Back to the course",
     footer: "A new part every day.", privacy: "Privacy", resetProgress: "Reset progress",
+    siteSoon: "Coming soon to the site", loadErr: "Could not load the video", watchOn: "Watch on",
     alsoIG: "Instagram", share: "Share", cancel: "Cancel", nextIn: s => `Next part in ${s}`,
     close: "Close", sound: "Sound", prev: "Previous", next: "Next", player: "Player",
     fail: "Could not load the list of parts.", reload: "Reload the page", here: "you are here",
@@ -428,14 +431,21 @@ function layoutPlayer() {
   const w = innerWidth, h = innerHeight;
   player.classList.toggle("tight", w < 768 && h < w * 16 / 9 + 150);
 }
-let embed = null;
-function igCode(u) { const m = /instagram\.com\/(?:reel|reels|p)\/([A-Za-z0-9_-]+)/.exec(u || ""); return m ? m[1] : ""; }
+let userAct = true;   /* false only for a page opened straight on ?v=: the video waits for a tap (no load without a human action) */
+/* no video on the site for this part (not uploaded yet, or the file failed): cover + note + plain links to the part elsewhere */
+function noteHTML(x, msg) {
+  const a = [];
+  if (lang === "en" && x.v.youtube) a.push(`<a href="https://www.youtube.com/shorts/${esc(x.v.youtube)}" rel="noopener">YouTube ${icon("i-out")}</a>`);
+  if (x.v.instagram) a.push(`<a href="${esc(x.v.instagram)}" rel="noopener">Instagram ${icon("i-out")}</a>`);
+  return `<p class="f-note-t">${esc(msg)}</p>${a.length ? `<p class="f-note-l">${T[lang].watchOn} ${a.join(`<span class="sep" aria-hidden="true">·</span>`)}</p>` : ""}`;
+}
+function showNote(f, x, msg) {
+  let n = f.querySelector(".f-note");
+  if (!n) { n = document.createElement("div"); n.className = "f-note"; f.appendChild(n); }
+  n.innerHTML = noteHTML(x, msg); f.classList.add("novideo"); f.classList.remove("paused");
+}
 function stopMedia() {
-  if (embed) {   /* an embedded reel counts as watched after 30 s on screen */
-    const k = key(embed.x.id), o = P[k];
-    if (o && Date.now() - embed.t0 > 30000) { if (!o.done) o.n = (o.n || 0) + 1; o.done = true; o.t = o.d; saveP(); }
-    embed.fr.closest(".frame") && embed.fr.closest(".frame").classList.remove("embed"); embed.fr.remove(); embed = null;
-  }
+  $$(".frame.novideo", reel).forEach(f => { f.classList.remove("novideo"); const n = f.querySelector(".f-note"); if (n) n.parentNode.removeChild(n); });
   if (media) { record(true); media.pause(); media.removeAttribute("src"); media.load(); media.remove(); media = null; }
   if (sim) { clearInterval(sim.timer); sim = null; }
   rate = 1;
@@ -450,41 +460,25 @@ function activate(i) {
   const x = LIST[i], f = frameOf(i);
   [i - 1, i, i + 1].forEach(j => { const fr = frameOf(j); if (fr) { const im = fr.querySelector("img"); if (!im.getAttribute("src")) im.src = im.dataset.src; } });
   u.searchParams.set("v", x.id); history.replaceState({ v: x.id }, "", u);
-  const pr = prog(x.id), src = MEDIA[key(x.id)];
+  const pr = prog(x.id), src = vsrc(x), t = T[lang];
   f.classList.remove("paused");
-  const ig = igCode(x.v.instagram), yt = lang === "en" && x.v.youtube;
-  if (!src && (yt || ig)) {
-    const fr = document.createElement("iframe");
-    fr.title = `Circuitarium ${x.num}`; fr.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"; fr.allowFullscreen = true;
-    fr.src = yt ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&rel=0&playsinline=1` : `https://www.instagram.com/reel/${ig}/embed/`;
-    f.classList.add("embed"); f.insertBefore(fr, f.querySelector(".glyph"));
-    embed = { fr, x, t0: Date.now() };
-    P[key(x.id)] = P[key(x.id)] || { t: 0, d: SIM_D, done: false, n: 0, at: new Date().toISOString().slice(0, 10) }; P.last = key(x.id); saveP();
-    $(".i-time", slideOf(i)).textContent = "";
-    return;
-  }
-  if (src) {
-    media = document.createElement("video");
-    media.playsInline = true; media.preload = "metadata"; media.poster = x.cover; media.src = src; media.muted = muted;
-    f.insertBefore(media, f.querySelector(".glyph"));
-    media.addEventListener("loadedmetadata", () => { if (pr && pr.t && !pr.done && pr.t < media.duration - 3) media.currentTime = pr.t; paint(); });
-    media.addEventListener("timeupdate", () => { paint(); if (Math.floor(media.currentTime) % 5 === 0) record(); });
-    media.addEventListener("ended", () => { record(true, true); autoNext(); });
-    media.addEventListener("pause", () => record());
-    if (!reduced()) media.play().catch(() => { media.muted = true; muted = true; syncMute(); media.play().catch(() => f.classList.add("paused")); });
-    else f.classList.add("paused");
-  } else {
-    const start = pr && !pr.done && pr.t ? Math.min(pr.t / (pr.d || SIM_D) * SIM, SIM - 2) : 0;
-    sim = { t: start, d: pr && pr.d ? pr.d : SIM_D, playing: !reduced(), timer: 0 };
-    if (!sim.playing) f.classList.add("paused");
-    sim.timer = setInterval(() => {
-      if (!sim || !sim.playing) return;
-      sim.t += .1 * rate; paint();
-      if (Math.round(sim.t * 10) % 50 === 0) record();
-      if (sim.t >= SIM) { sim.playing = false; record(true, true); autoNext(); }
-    }, 100);
-    paint();
-  }
+  if (!src) { showNote(f, x, t.siteSoon); $(".i-time", slideOf(i)).textContent = ""; userAct = true; return; }
+  /* created only here: on a tap on a card or a swipe inside the open player; neighbours keep just the cover */
+  media = document.createElement("video");
+  media.playsInline = true; media.setAttribute("playsinline", ""); media.preload = "none"; media.poster = x.cover; media.src = src; media.muted = muted;
+  f.insertBefore(media, f.querySelector(".glyph"));
+  const m = media;
+  m.addEventListener("loadedmetadata", () => { if (pr && pr.t && !pr.done && pr.t < m.duration - 3) m.currentTime = pr.t; paint(); });
+  m.addEventListener("timeupdate", () => { paint(); if (Math.floor(m.currentTime) % 5 === 0) record(); });
+  m.addEventListener("ended", () => { record(true, true); autoNext(); });
+  m.addEventListener("pause", () => record());
+  m.addEventListener("error", () => {   /* once, no retry loop */
+    if (media !== m) return;
+    m.removeAttribute("src"); if (m.parentNode) m.parentNode.removeChild(m); media = null; showNote(f, x, t.loadErr);
+  });
+  if (!reduced() && userAct) m.play().catch(() => { if (media !== m) return; m.muted = true; muted = true; syncMute(); m.play().catch(() => f.classList.add("paused")); });
+  else f.classList.add("paused");
+  userAct = true;
 }
 function now() { if (media) return [media.currentTime || 0, media.duration || SIM_D]; if (sim) return [sim.t / SIM * sim.d, sim.d]; return [0, 1]; }
 function paint() {
@@ -674,7 +668,7 @@ async function boot() {
   ioDock.observe($("#cta")); ioDock.observe($("#apps"));
   addEventListener("scroll", () => { cancelAnimationFrame(dockRaf); dockRaf = requestAnimationFrame(onDock); }, { passive: true });
   const v = qs.get("v");
-  if (v && (v === "end" || LIST.find(x => x.id === v))) { openedByPush = false; unmuteOnTap = true; muted = !!MEDIA[key(v)]; syncMute(); openPlayer(v, false); }
+  if (v && (v === "end" || LIST.find(x => x.id === v))) { openedByPush = false; unmuteOnTap = false; muted = false; userAct = false; syncMute(); openPlayer(v, false); }
   document.body.classList.add("ready");
 }
 boot();

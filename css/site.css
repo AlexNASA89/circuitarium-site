@@ -338,7 +338,7 @@ body[data-mode="fail"] .hero-ctr { margin-top: 32px; }
 .slide { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden; background: var(--black); }
 .stage { height: 100%; display: flex; flex-direction: column; }
 .frame { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 100%; background: #000; overflow: hidden; flex: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.frame img, .frame video, .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.frame img, .frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .glyph-x {}
 .frame .glyph { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
   background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.9);
@@ -527,6 +527,13 @@ body[data-mode="fail"] .hero-ctr { margin-top: 32px; }
 .bin-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
   color: inherit; text-decoration: none; font-size: 15px; letter-spacing: -.01em; transition: border-color .2s, background-color .2s; }
 .bin-link:hover, .bin-link:focus-visible { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.04); }
-.frame iframe { border: 0; background: #000; z-index: 1; }
-.frame.embed .glyph, .frame.embed .seek-hint, .frame.embed .rate-hint { display: none; }
-.frame.embed .seg-zone { z-index: 2; }
+/* part without a video on the site yet (or the file failed): cover stays, note + plain links on a scrim at the bottom */
+.f-note { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 20px calc(env(safe-area-inset-bottom) + 20px); text-align: center;
+  background: linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,.55) 60%, transparent); z-index: 1; }
+.f-note-t { margin: 0; font-size: 17px; font-weight: 660; letter-spacing: -.01em; }
+.f-note-l { margin: 8px 0 0; font-size: 15px; color: rgba(255,255,255,.78); }
+.f-note-l a { color: #fff; text-underline-offset: 3px; }
+.f-note-l a svg { width: 12px; height: 12px; vertical-align: -1px; }
+.f-note-l .sep { margin: 0 8px; opacity: .5; }
+.frame.novideo .glyph, .frame.novideo .seek-hint, .frame.novideo .rate-hint { display: none; }
+.frame.novideo .seg-zone { z-index: 2; }
