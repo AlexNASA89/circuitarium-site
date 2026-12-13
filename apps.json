@@ -1,0 +1,14 @@
+{
+  "apps": [
+    {
+      "id": "binary",
+      "href": "/binary.html",
+      "episode": 4,
+      "status": "live",
+      "art": "bits",
+      "title": { "en": "Binary counter", "ru": "Двоичный счётчик" },
+      "blurb": { "en": "Four switches, one carry, up to 15.", "ru": "Четыре выключателя и перенос, до 15." }
+    }
+  ],
+  "next": [5, 6, 7]
+}
