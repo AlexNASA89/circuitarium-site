@@ -35,6 +35,7 @@ const T = {
     close: "Закрыть", sound: "Звук", prev: "Предыдущая", next: "Следующая", player: "Плеер",
     fail: "Не удалось загрузить список частей.", reload: "Обновить страницу", here: "вы здесь",
     shPrev: "Назад по серии", shNext: "Дальше по серии",
+    soon: "скоро", soonLabel: (k, t) => `${k}. ${t ? `${t}${/[?!.…]$/.test(t) ? "" : "."} ` : ""}Скоро, пока нельзя посмотреть`,
     title: "Circuitarium — как работает чип",
   },
   en: {
@@ -57,6 +58,7 @@ const T = {
     close: "Close", sound: "Sound", prev: "Previous", next: "Next", player: "Player",
     fail: "Could not load the list of parts.", reload: "Reload the page", here: "you are here",
     shPrev: "Scroll back", shNext: "Scroll on",
+    soon: "soon", soonLabel: (k, t) => `${k}. ${t ? `${t}${/[?!.…]$/.test(t) ? "" : "."} ` : ""}Coming soon, not available yet`,
     title: "Circuitarium — how a chip works",
   },
 };
@@ -70,7 +72,7 @@ const store = {
 const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") || (store.ok && localStorage.getItem("cx-lang")) || ((navigator.language || "").startsWith("ru") ? "ru" : "en");
 if (!T[lang]) lang = "ru";
-let DATA = null, APPS = { apps: [], next: [] }, LIST = [];
+let DATA = null, APPS = { apps: [], next: [] }, LIST = [], FUT = [];
 let P = store.get("cx-progress", {});
 const key = (id, L = lang) => `${id}:${L}`;
 const seen = id => !!(P[key(id, "ru")]?.done || P[key(id, "en")]?.done);
@@ -97,6 +99,13 @@ function buildList() {
     const v = p[lang]; if (!v || !v.title) return;
     LIST.push({ id: p.id, e, p, v, num: `${e.n}.${p.k}`, cover: "/" + v.cover.replace(/^\//, ""), title: plain(v.title) });
   }));
+}
+
+/* coming-soon placeholders (data/future.json): cover only, never a video. A real entry in episodes.json for the
+   same part and language always wins, so site_sync publishing a part replaces its placeholder with no edit here. */
+function futFor(e) {
+  return FUT.filter(f => f.e === e.n && f[lang] && f[lang].cover && !e.published.some(p => p.k === f.k && p[lang] && p[lang].title))
+    .map(f => ({ k: f.k, num: `${e.n}.${f.k}`, cover: "/" + f[lang].cover.replace(/^\//, ""), title: plain(f[lang].title || "") }));
 }
 
 /* ── watch target ────────────────────────────────────── */
@@ -172,22 +181,25 @@ function renderSeries() {
   const live = APPS.apps.filter(a => a.status === "live");
   let html = "", later = "";
   DATA.episodes.forEach(e => {
-    const items = LIST.filter(x => x.e === e);
-    if (!e.published.length) {
+    const items = LIST.filter(x => x.e === e), fut = futFor(e);
+    if (!items.length && !fut.length) {
       later += `<li style="--sc:${SC[e.n]};--lt:${LT[e.n] || SC[e.n]}"><span class="ln" aria-hidden="true">${e.n}</span><span class="ltx"><span class="lname">${esc(e.name[lang])}</span><span class="lticks" aria-hidden="true">${"<i></i>".repeat(e.parts)}</span></span><span class="lparts">${t.parts(e.parts)}</span></li>`;
       return;
     }
-    const nextNums = []; for (let k = e.published.length + 1; k <= e.parts; k++) nextNums.push(`${e.n}.${k}`);
-    const first = items.find(x => x.p.k === 1);
+    const nextNums = []; for (let k = e.published.length + 1; k <= e.parts; k++) if (!fut.some(f => f.k === k)) nextNums.push(`${e.n}.${k}`);
+    const first = items.find(x => x.p.k === 1) || fut.find(f => f.k === 1 && f.title);
     const app = live.find(a => a.episode === e.n);
-    const cards = items.map(x => {
+    const futCard = f => `<li><span class="card fut" role="link" aria-disabled="true" aria-label="${esc(t.soonLabel(f.num, f.title))}">
+        <span class="cpic"><img src="${f.cover}" alt="" width="540" height="960" loading="lazy" decoding="async"><span class="soon" aria-hidden="true">${icon("i-lock")}${t.soon}</span></span>
+        <span class="cmeta"><span class="pn">${f.num}</span></span></span></li>`;
+    const cards = items.map(x => ({ k: x.p.k, h: (() => {
       const s = seen(x.id), isCur = WT && WT.mode === "ret" && WT.x.id === x.id;
       const pr = prog(x.id);
       const bar = isCur && pr && pr.t ? `<span class="cbar"><i style="transform:scaleX(${(pr.t / pr.d).toFixed(3)})"></i></span>` : "";
       return `<li><a class="card" href="?v=${x.id}" data-id="${x.id}" aria-label="${esc(t.coverLabel(x.num, x.title, s))}">
         <span class="cpic"><img src="${x.cover}" alt="" width="540" height="960" loading="lazy" decoding="async">${bar}</span>
         <span class="cmeta"><span class="pn">${x.num}</span>${s ? `<span class="ck">${icon("i-check")}</span>` : ""}${isCur ? `<span class="cnow">${esc(WT.meta)}</span>` : ""}</span></a></li>`;
-    }).join("");
+    })() })).concat(fut.map(f => ({ k: f.k, h: futCard(f) }))).sort((a, b) => a.k - b.k).map(c => c.h).join("");
     html += `<section class="series wrap${e.n % 2 ? " alt" : ""}${app ? " feat" : ""}" id="s${e.n}" style="--sc:${SC[e.n]}" aria-labelledby="sh${e.n}">
       <div class="s-side">
         <div class="s-head">
@@ -614,7 +626,7 @@ addEventListener("resize", () => shelfNav());
 $("#reload").addEventListener("click", () => location.reload());
 $("#newrow").addEventListener("click", ev => { ev.preventDefault(); open(ev.currentTarget.dataset.id); });
 $("#newlink").addEventListener("click", ev => { ev.preventDefault(); open(ev.currentTarget.dataset.id); });
-$("#series").addEventListener("click", ev => { const c = ev.target.closest(".card"); if (c) { ev.preventDefault(); open(c.dataset.id); } });
+$("#series").addEventListener("click", ev => { const c = ev.target.closest(".card"); if (c && c.dataset.id) { ev.preventDefault(); open(c.dataset.id); } });
 $$(".lang button").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.lang === lang) return;
   const y = scrollY;
@@ -641,10 +653,12 @@ async function boot() {
   $("#bin-link").href = `/binary.html?lang=${lang}`;
   applyLang(); syncMute();
   try {
-    const [d, a] = await Promise.all([
+    const [d, a, f] = await Promise.all([
       fetch("/data/episodes.json").then(r => { if (!r.ok) throw 0; return r.json(); }),
       fetch("apps.json").then(r => r.ok ? r.json() : { apps: [] }).catch(() => ({ apps: [] })),
+      fetch("/data/future.json").then(r => r.ok ? r.json() : { parts: [] }).catch(() => ({ parts: [] })),
     ]);
+    FUT = Array.isArray(f && f.parts) ? f.parts : [];
     DATA = d; APPS = Array.isArray(a) ? { apps: a, next: [] } : a;
   } catch (e) {
     /* graceful: the page keeps its frame and the counter still works; the hero says what happened and offers a reload */

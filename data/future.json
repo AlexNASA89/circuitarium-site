@@ -1,0 +1,219 @@
+{
+ "_doc": "Coming-soon placeholders (Alex TG 45734, 2026-12-13): cover image only, greyed out, not clickable. NEVER a video id, URL, media file or part id here. tools/site_sync.py ignores this file; the page drops a placeholder as soon as data/episodes.json has a real entry for the same part and language.",
+ "parts": [
+  {
+   "e": 4,
+   "k": 5,
+   "ru": {
+    "cover": "img/covers_future/ru/4-5.jpg",
+    "title": "Что в компьютере {вместо колёсиков}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/4-5.jpg",
+    "title": "What replaces {wheels} in a computer?"
+   }
+  },
+  {
+   "e": 5,
+   "k": 1,
+   "ru": {
+    "cover": "img/covers_future/ru/5-1.jpg",
+    "title": "Как сложить {1 + 1}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/5-1.jpg",
+    "title": "How does a circuit add {one plus one}?"
+   }
+  },
+  {
+   "e": 5,
+   "k": 2,
+   "ru": {
+    "cover": "img/covers_future/ru/5-2.jpg",
+    "title": "Какая схема считает {цифру суммы}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/5-2.jpg",
+    "title": "Which circuit finds the {sum digit}?"
+   }
+  },
+  {
+   "e": 5,
+   "k": 3,
+   "ru": {
+    "cover": "img/covers_future/ru/5-3.jpg",
+    "title": "Как собрать {XOR}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/5-3.jpg",
+    "title": "How do you build {XOR}?"
+   }
+  },
+  {
+   "e": 5,
+   "k": 4,
+   "ru": {
+    "cover": "img/covers_future/ru/5-4.jpg",
+    "title": "Почему в XOR {10 транзисторов}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/5-4.jpg",
+    "title": "Why does XOR need {10 transistors}?"
+   }
+  },
+  {
+   "e": 5,
+   "k": 5,
+   "ru": {
+    "cover": "img/covers_future/ru/5-5.jpg",
+    "title": "Как {6 транзисторов} заменяют 2 схемы?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/5-5.jpg",
+    "title": "How do {6 transistors} replace 2 circuits?"
+   }
+  },
+  {
+   "e": 5,
+   "k": 6,
+   "ru": {
+    "cover": "img/covers_future/ru/5-6.jpg",
+    "title": "Как две схемы складывают {1 + 1}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/5-6.jpg",
+    "title": "How do two circuits add {1 + 1}?"
+   }
+  },
+  {
+   "e": 6,
+   "k": 1,
+   "ru": {
+    "cover": "img/covers_future/ru/6-1.jpg",
+    "title": "Как сложить {7 + 6} нулями и единицами?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/6-1.jpg",
+    "title": "How do you add {7 + 6} in 0s and 1s?"
+   }
+  },
+  {
+   "e": 6,
+   "k": 2,
+   "ru": {
+    "cover": "img/covers_future/ru/6-2.jpg",
+    "title": "Какая схема сложит {один столбик}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/6-2.jpg",
+    "title": "Why does a column need {three inputs}?"
+   }
+  },
+  {
+   "e": 6,
+   "k": 3,
+   "ru": {
+    "cover": "img/covers_future/ru/6-3.jpg",
+    "title": "Как собрать {полный сумматор}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/6-3.jpg",
+    "title": "How do you build a {full adder}?"
+   }
+  },
+  {
+   "e": 6,
+   "k": 4,
+   "ru": {
+    "cover": "img/covers_future/ru/6-4.jpg",
+    "title": "Как сложить числа {целиком}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/6-4.jpg",
+    "title": "How do you add {whole numbers}?"
+   }
+  },
+  {
+   "e": 6,
+   "k": 5,
+   "ru": {
+    "cover": "img/covers_future/ru/6-5.jpg",
+    "title": "Что, если ответ {не поместится}?"
+   },
+   "en": {
+    "cover": "img/covers_future/en/6-5.jpg",
+    "title": "What if the answer {doesn't fit}?"
+   }
+  },
+  {
+   "e": 7,
+   "k": 1,
+   "ru": {
+    "cover": "img/covers_future/ru/7-1.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-1.jpg"
+   }
+  },
+  {
+   "e": 7,
+   "k": 2,
+   "ru": {
+    "cover": "img/covers_future/ru/7-2.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-2.jpg"
+   }
+  },
+  {
+   "e": 7,
+   "k": 3,
+   "ru": {
+    "cover": "img/covers_future/ru/7-3.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-3.jpg"
+   }
+  },
+  {
+   "e": 7,
+   "k": 4,
+   "ru": {
+    "cover": "img/covers_future/ru/7-4.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-4.jpg"
+   }
+  },
+  {
+   "e": 7,
+   "k": 5,
+   "ru": {
+    "cover": "img/covers_future/ru/7-5.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-5.jpg"
+   }
+  },
+  {
+   "e": 7,
+   "k": 6,
+   "ru": {
+    "cover": "img/covers_future/ru/7-6.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-6.jpg"
+   }
+  },
+  {
+   "e": 7,
+   "k": 7,
+   "ru": {
+    "cover": "img/covers_future/ru/7-7.jpg"
+   },
+   "en": {
+    "cover": "img/covers_future/en/7-7.jpg"
+   }
+  }
+ ]
+}
