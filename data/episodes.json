@@ -365,7 +365,8 @@
       "date": "2026-12-08",
       "youtube": "T2WBln-8TVc",
       "instagram": "https://www.instagram.com/reel/DgsLI4mtYfc/",
-      "cover": "img/covers/en/3-5.jpg"
+      "cover": "img/covers/en/3-5.jpg",
+      "video": "media/en/3-5.mp4"
      },
      "ru": {
       "title": "Схема по {любой таблице}?",
@@ -384,13 +385,15 @@
       "date": "2026-12-09",
       "youtube": "SQwn0NnQA5U",
       "instagram": "https://www.instagram.com/reel/Dguv_XfhZWT/",
-      "cover": "img/covers/en/3-6.jpg"
+      "cover": "img/covers/en/3-6.jpg",
+      "video": "media/en/3-6.mp4"
      },
      "ru": {
       "title": "Кто придумал {правила схем}?",
       "date": "2026-12-09",
       "instagram": "https://www.instagram.com/reel/DguwP1ygGG5/",
-      "cover": "img/covers/ru/3-6.jpg"
+      "cover": "img/covers/ru/3-6.jpg",
+      "video": "media/ru/3-6.mp4"
      }
     }
    ]
@@ -411,13 +414,15 @@
       "title": "How do you get {200} from 0 and 1?",
       "date": "2026-12-10",
       "instagram": "https://www.instagram.com/reel/DgxVeHfBKbg/",
-      "cover": "img/covers/en/4-1.jpg"
+      "cover": "img/covers/en/4-1.jpg",
+      "video": "media/en/4-1.mp4"
      },
      "ru": {
       "title": "Как из 0 и 1 получить {число 200}?",
       "date": "2026-12-10",
       "instagram": "https://www.instagram.com/reel/DgxfLQdqoaW/",
-      "cover": "img/covers/ru/4-1.jpg"
+      "cover": "img/covers/ru/4-1.jpg",
+      "video": "media/ru/4-1.mp4"
      }
     },
     {
@@ -428,13 +433,15 @@
       "title": "How do you count with just {two digits}?",
       "date": "2026-12-11",
       "instagram": "https://www.instagram.com/reel/Dgz6ZjDxFKv/",
-      "cover": "img/covers/en/4-2.jpg"
+      "cover": "img/covers/en/4-2.jpg",
+      "video": "media/en/4-2.mp4"
      },
      "ru": {
       "title": "Как считать {двумя цифрами}?",
       "date": "2026-12-11",
       "instagram": "https://www.instagram.com/reel/Dgz6AyqhYUV/",
-      "cover": "img/covers/ru/4-2.jpg"
+      "cover": "img/covers/ru/4-2.jpg",
+      "video": "media/ru/4-2.mp4"
      }
     },
     {
@@ -446,13 +453,15 @@
       "date": "2026-12-12",
       "youtube": "axMHL2vQvoc",
       "instagram": "https://www.instagram.com/reel/Dg2e5-xvGoF/",
-      "cover": "img/covers/en/4-3.jpg"
+      "cover": "img/covers/en/4-3.jpg",
+      "video": "media/en/4-3.mp4"
      },
      "ru": {
       "title": "Как прочитать {1011}?",
       "date": "2026-12-12",
       "instagram": "https://www.instagram.com/reel/Dg2fWP6zPuX/",
-      "cover": "img/covers/ru/4-3.jpg"
+      "cover": "img/covers/ru/4-3.jpg",
+      "video": "media/ru/4-3.mp4"
      }
     },
     {
@@ -464,13 +473,15 @@
       "date": "2026-12-13",
       "youtube": "iwfBQP0W3OI",
       "instagram": "https://www.instagram.com/reel/Dg5C6dyhx9a/",
-      "cover": "img/covers/en/4-4.jpg"
+      "cover": "img/covers/en/4-4.jpg",
+      "video": "media/en/4-4.mp4"
      },
      "ru": {
       "title": "Как записать {200} нулями и единицами?",
       "date": "2026-12-13",
       "instagram": "https://www.instagram.com/reel/Dg5DLhhFMHI/",
-      "cover": "img/covers/ru/4-4.jpg"
+      "cover": "img/covers/ru/4-4.jpg",
+      "video": "media/ru/4-4.mp4"
      }
     }
    ]
