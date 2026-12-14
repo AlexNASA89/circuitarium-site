@@ -493,13 +493,15 @@
       "date": "2026-12-14",
       "youtube": "zYGCk5qYpRo",
       "instagram": "https://www.instagram.com/reel/Dg7osEZh_0K/",
-      "cover": "img/covers/en/4-5.jpg"
+      "cover": "img/covers/en/4-5.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/4-5.mp4"
      },
      "ru": {
       "title": "Что в компьютере {вместо колёсиков}?",
       "date": "2026-12-14",
       "instagram": "https://www.instagram.com/reel/Dg7o93JhISB/",
-      "cover": "img/covers/ru/4-5.jpg"
+      "cover": "img/covers/ru/4-5.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/4-5.mp4"
      }
     }
    ]
