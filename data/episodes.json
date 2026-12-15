@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "season": {
   "n": 1,
   "name": {
@@ -513,7 +513,26 @@
     "ru": "Сумматор"
    },
    "parts": 6,
-   "published": []
+   "published": [
+    {
+     "k": 1,
+     "id": "s1e5p1",
+     "access": "free",
+     "en": {
+      "title": "How does a circuit add {one plus one}?",
+      "date": "2026-12-15",
+      "youtube": "wJR68XwlZ0I",
+      "instagram": "https://www.instagram.com/reel/Dg-NL1YtvOj/",
+      "cover": "img/covers/en/5-1.jpg"
+     },
+     "ru": {
+      "title": "Как сложить {1 + 1}?",
+      "date": "2026-12-15",
+      "instagram": "https://www.instagram.com/reel/Dg-NfnuhR5W/",
+      "cover": "img/covers/ru/5-1.jpg"
+     }
+    }
+   ]
   },
   {
    "n": 6,
