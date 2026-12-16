@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "season": {
   "n": 1,
   "name": {
@@ -532,6 +532,24 @@
       "instagram": "https://www.instagram.com/reel/Dg-NfnuhR5W/",
       "cover": "img/covers/ru/5-1.jpg",
       "video": "https://alexnasa89.github.io/circuitarium-media/ru/5-1.mp4"
+     }
+    },
+    {
+     "k": 2,
+     "id": "s1e5p2",
+     "access": "free",
+     "en": {
+      "title": "Which circuit finds the {sum digit}?",
+      "date": "2026-12-16",
+      "youtube": "bzDyby-aY68",
+      "instagram": "https://www.instagram.com/reel/DhA0UVbAKin/",
+      "cover": "img/covers/en/5-2.jpg"
+     },
+     "ru": {
+      "title": "Какая схема считает {цифру суммы}?",
+      "date": "2026-12-16",
+      "instagram": "https://www.instagram.com/reel/DhA0l4qSsVj/",
+      "cover": "img/covers/ru/5-2.jpg"
      }
     }
    ]
