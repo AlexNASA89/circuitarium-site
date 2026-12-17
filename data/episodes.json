@@ -563,13 +563,15 @@
       "date": "2026-12-17",
       "youtube": "wdiS_-RGQLc",
       "instagram": "https://www.instagram.com/reel/DhDeRhSh6Up/",
-      "cover": "img/covers/en/5-3.jpg"
+      "cover": "img/covers/en/5-3.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/5-3.mp4"
      },
      "ru": {
       "title": "Как собрать {XOR}?",
       "date": "2026-12-17",
       "instagram": "https://www.instagram.com/reel/DhDeosEBcIc/",
-      "cover": "img/covers/ru/5-3.jpg"
+      "cover": "img/covers/ru/5-3.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/5-3.mp4"
      }
     }
    ]
