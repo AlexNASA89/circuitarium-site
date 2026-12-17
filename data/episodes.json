@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "season": {
   "n": 1,
   "name": {
@@ -552,6 +552,24 @@
       "instagram": "https://www.instagram.com/reel/DhA0l4qSsVj/",
       "cover": "img/covers/ru/5-2.jpg",
       "video": "https://alexnasa89.github.io/circuitarium-media/ru/5-2.mp4"
+     }
+    },
+    {
+     "k": 3,
+     "id": "s1e5p3",
+     "access": "free",
+     "en": {
+      "title": "How do you build {XOR}?",
+      "date": "2026-12-17",
+      "youtube": "wdiS_-RGQLc",
+      "instagram": "https://www.instagram.com/reel/DhDeRhSh6Up/",
+      "cover": "img/covers/en/5-3.jpg"
+     },
+     "ru": {
+      "title": "Как собрать {XOR}?",
+      "date": "2026-12-17",
+      "instagram": "https://www.instagram.com/reel/DhDeosEBcIc/",
+      "cover": "img/covers/ru/5-3.jpg"
      }
     }
    ]
