@@ -653,13 +653,15 @@
       "date": "2026-12-21",
       "youtube": "Mxae4elVrMM",
       "instagram": "https://www.instagram.com/reel/DhN6Ae1tDcZ/",
-      "cover": "img/covers/en/6-1.jpg"
+      "cover": "img/covers/en/6-1.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/6-1.mp4"
      },
      "ru": {
       "title": "Как сложить {7 + 6} нулями и единицами?",
       "date": "2026-12-21",
       "instagram": "https://www.instagram.com/reel/DhN6aF3hPFl/",
-      "cover": "img/covers/ru/6-1.jpg"
+      "cover": "img/covers/ru/6-1.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/6-1.mp4"
      }
     }
    ]
