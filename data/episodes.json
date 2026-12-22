@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "season": {
   "n": 1,
   "name": {
@@ -662,6 +662,24 @@
       "instagram": "https://www.instagram.com/reel/DhN6aF3hPFl/",
       "cover": "img/covers/ru/6-1.jpg",
       "video": "https://alexnasa89.github.io/circuitarium-media/ru/6-1.mp4"
+     }
+    },
+    {
+     "k": 2,
+     "id": "s1e6p2",
+     "access": "free",
+     "en": {
+      "title": "Why does a column need {three inputs}?",
+      "date": "2026-12-22",
+      "youtube": "2-_MQCSUX2o",
+      "instagram": "https://www.instagram.com/reel/DhQkdHBwJO0/",
+      "cover": "img/covers/en/6-2.jpg"
+     },
+     "ru": {
+      "title": "Какая схема сложит {один столбик}?",
+      "date": "2026-12-22",
+      "instagram": "https://www.instagram.com/reel/DhQkyb2BpCu/",
+      "cover": "img/covers/ru/6-2.jpg"
      }
     }
    ]
