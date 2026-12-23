@@ -693,13 +693,15 @@
       "date": "2026-12-23",
       "youtube": "dEmLoZbmxt0",
       "instagram": "https://www.instagram.com/reel/DhS8At7IlmF/",
-      "cover": "img/covers/en/6-3.jpg"
+      "cover": "img/covers/en/6-3.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/6-3.mp4"
      },
      "ru": {
       "title": "Как собрать {полный сумматор}?",
       "date": "2026-12-23",
       "instagram": "https://www.instagram.com/reel/DhS8UMqpmw-/",
-      "cover": "img/covers/ru/6-3.jpg"
+      "cover": "img/covers/ru/6-3.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/6-3.mp4"
      }
     }
    ]
