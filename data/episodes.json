@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "season": {
   "n": 1,
   "name": {
@@ -682,6 +682,24 @@
       "instagram": "https://www.instagram.com/reel/DhQkyb2BpCu/",
       "cover": "img/covers/ru/6-2.jpg",
       "video": "https://alexnasa89.github.io/circuitarium-media/ru/6-2.mp4"
+     }
+    },
+    {
+     "k": 3,
+     "id": "s1e6p3",
+     "access": "free",
+     "en": {
+      "title": "How do you build a {full adder}?",
+      "date": "2026-12-23",
+      "youtube": "dEmLoZbmxt0",
+      "instagram": "https://www.instagram.com/reel/DhS8At7IlmF/",
+      "cover": "img/covers/en/6-3.jpg"
+     },
+     "ru": {
+      "title": "Как собрать {полный сумматор}?",
+      "date": "2026-12-23",
+      "instagram": "https://www.instagram.com/reel/DhS8UMqpmw-/",
+      "cover": "img/covers/ru/6-3.jpg"
      }
     }
    ]
