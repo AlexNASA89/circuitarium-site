@@ -713,13 +713,15 @@
       "date": "2026-12-24",
       "youtube": "3pNcSOoFYCE",
       "instagram": "https://www.instagram.com/reel/DhVXkfHPjBK/",
-      "cover": "img/covers/en/6-4.jpg"
+      "cover": "img/covers/en/6-4.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/6-4.mp4"
      },
      "ru": {
       "title": "Как сложить числа {целиком}?",
       "date": "2026-12-24",
       "instagram": "https://www.instagram.com/reel/DhVX7L4Puqx/",
-      "cover": "img/covers/ru/6-4.jpg"
+      "cover": "img/covers/ru/6-4.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/6-4.mp4"
      }
     }
    ]
