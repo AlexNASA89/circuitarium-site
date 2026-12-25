@@ -733,13 +733,15 @@
       "date": "2026-12-25",
       "youtube": "RY3VaORJ_JQ",
       "instagram": "https://www.instagram.com/reel/DhX8XX2BnFG/",
-      "cover": "img/covers/en/6-5.jpg"
+      "cover": "img/covers/en/6-5.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/6-5.mp4"
      },
      "ru": {
       "title": "Что, если ответ {не поместится}?",
       "date": "2026-12-25",
       "instagram": "https://www.instagram.com/reel/DhX8vVRhJA5/",
-      "cover": "img/covers/ru/6-5.jpg"
+      "cover": "img/covers/ru/6-5.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/6-5.mp4"
      }
     }
    ]
