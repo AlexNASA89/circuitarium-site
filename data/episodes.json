@@ -758,11 +758,18 @@
      "k": 1,
      "id": "s1e7p1",
      "access": "free",
+     "en": {
+      "title": "Are our circuits in a {real chip}?",
+      "date": "2026-12-27",
+      "instagram": "https://www.instagram.com/reel/DhdrtSLo1BT/",
+      "cover": "img/covers/en/7-1.jpg"
+     },
      "ru": {
       "title": "Наши схемы есть в {настоящем чипе}?",
       "date": "2026-12-26",
       "instagram": "https://www.instagram.com/reel/DhahJxEuDVz/",
-      "cover": "img/covers/ru/7-1.jpg"
+      "cover": "img/covers/ru/7-1.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/7-1.mp4"
      }
     },
     {
