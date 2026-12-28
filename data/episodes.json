@@ -783,7 +783,8 @@
       "date": "2026-12-28",
       "youtube": "2jE14SnHAiI",
       "instagram": "https://www.instagram.com/reel/DhfrA20ohqy/",
-      "cover": "img/covers/en/7-2.jpg"
+      "cover": "img/covers/en/7-2.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/7-2.mp4"
      },
      "ru": {
       "title": "Как выглядит «НЕ» в {настоящем чипе}?",
@@ -801,7 +802,8 @@
       "title": "Где в калькуляторе {сумматор}?",
       "date": "2026-12-28",
       "instagram": "https://www.instagram.com/reel/DhfqwE4M3Zu/",
-      "cover": "img/covers/ru/7-3.jpg"
+      "cover": "img/covers/ru/7-3.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/7-3.mp4"
      }
     }
    ]
