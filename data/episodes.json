@@ -1,6 +1,6 @@
 {
  "_doc": "Single source of truth for the page. ONLY parts that are already public go into 'published' (per language). Never add covers, titles, ids or URLs of unreleased parts: this file is public. 'parts' is just the planned count. Optional per-language fields the page already understands: stats {views, likes}. Optional per-part: access 'free' | 'members' (members = locked card, no media in this file).",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "season": {
   "n": 1,
   "name": {
@@ -818,12 +818,30 @@
      "k": 4,
      "id": "s1e7p4",
      "access": "free",
+     "en": {
+      "title": "How does a chip {remember} a digit?",
+      "date": "2026-12-30",
+      "youtube": "qUe1QgG9MYg",
+      "instagram": "https://www.instagram.com/reel/Dhk04QTqvtm/",
+      "cover": "img/covers/en/7-4.jpg"
+     },
      "ru": {
       "title": "Как чип {запоминает} цифру?",
       "date": "2026-12-29",
       "instagram": "https://www.instagram.com/reel/DhiPjTesHXl/",
       "cover": "img/covers/ru/7-4.jpg",
       "video": "https://alexnasa89.github.io/circuitarium-media/ru/7-4.mp4"
+     }
+    },
+    {
+     "k": 5,
+     "id": "s1e7p5",
+     "access": "free",
+     "ru": {
+      "title": "Почему флешка помнит {без питания}?",
+      "date": "2026-12-30",
+      "instagram": "https://www.instagram.com/reel/Dhk0asKBK0d/",
+      "cover": "img/covers/ru/7-5.jpg"
      }
     }
    ]
