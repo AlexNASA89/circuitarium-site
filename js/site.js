@@ -40,6 +40,10 @@ const T = {
     shPrev: "Назад по серии", shNext: "Дальше по серии",
     soon: "скоро", soonLabel: (k, t) => `${k}. ${t ? `${t}${/[?!.…]$/.test(t) ? "" : "."} ` : ""}Скоро, пока нельзя посмотреть`,
     title: "Circuitarium — как работает чип",
+    chips: "Чипы", topicsNav: "Темы", newAny: "Новое", newAnyShort: "Новое:", eps: n => `${n} ${ruPl(n, "выпуск", "выпуска", "выпусков")}`,
+    whole: "Серия целиком", fullNum: n => `Серия ${n} целиком`, fullPn: n => `серия ${n} целиком`,
+    nextFull: (n, s) => `Дальше: серия ${n} целиком, через ${s}`, nextNum: (k, s) => `Дальше: ${k}, через ${s}`,
+    topicEnd: "Пока это всё.", topicEndText: "Новые выпуски появятся здесь.",
   },
   en: {
     skip: "Skip to content", navCourse: "Course", navApps: "Try it", sections: "Sections",
@@ -64,6 +68,10 @@ const T = {
     shPrev: "Scroll back", shNext: "Scroll on",
     soon: "soon", soonLabel: (k, t) => `${k}. ${t ? `${t}${/[?!.…]$/.test(t) ? "" : "."} ` : ""}Coming soon, not available yet`,
     title: "Circuitarium — how a chip works",
+    chips: "Chips", topicsNav: "Topics", newAny: "New", newAnyShort: "New:", eps: n => `${n} ${n === 1 ? "episode" : "episodes"}`,
+    whole: "Full episode", fullNum: n => `Full episode ${n}`, fullPn: n => `full episode ${n}`,
+    nextFull: (n, s) => `Next: full episode ${n} in ${s}`, nextNum: (k, s) => `Next: ${k} in ${s}`,
+    topicEnd: "That is all for now.", topicEndText: "New videos will appear here.",
   },
 };
 
@@ -77,6 +85,8 @@ const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") || (store.ok && localStorage.getItem("cx-lang")) || ((navigator.language || "").startsWith("ru") ? "ru" : "en");
 if (!T[lang]) lang = "ru";
 let DATA = null, APPS = { apps: [], next: [] }, LIST = [], FUT = [];
+/* besides the parts (LIST): whole series (FULL), the evening order "whole series, or its parts while there is no whole one" (MIX), videos of the topics (TOP) */
+let TOPICS = [], FULL = [], MIX = [], TOP = [];
 let P = store.get("cx-progress", {});
 const key = (id, L = lang) => `${id}:${L}`;
 const seen = id => !!(P[key(id, "ru")]?.done || P[key(id, "en")]?.done);
@@ -101,9 +111,28 @@ function buildList() {
   LIST = [];
   DATA.episodes.forEach(e => e.published.forEach(p => {
     const v = p[lang]; if (!v || !v.title) return;
-    LIST.push({ id: p.id, e, p, v, num: `${e.n}.${p.k}`, cover: "/" + v.cover.replace(/^\//, ""), title: plain(v.title) });
+    LIST.push({ id: p.id, e, p, v, num: `${e.n}.${p.k}`, cover: "/" + v.cover.replace(/^\//, ""), title: plain(v.title), sc: SC[e.n] });
+  }));
+  buildMore();
+}
+/* whole series (episodes.json: "full") and topics (data/topics.json); a missing language block = not shown in this language */
+function buildMore() {
+  const t = T[lang], cv = v => "/" + v.cover.replace(/^\//, "");
+  FULL = DATA.episodes.filter(e => e.full && e.full[lang]).map(e => ({ id: `s${DATA.season.n}e${e.n}full`, full: true, e, v: e.full[lang],
+    num: t.fullNum(e.n), pn: t.fullPn(e.n), cover: cv(e.full[lang]), title: e.name[lang], sc: SC[e.n] }));
+  MIX = DATA.episodes.flatMap(e => { const f = FULL.find(x => x.e === e); return f ? [f] : LIST.filter(x => x.e === e); });
+  TOP = TOPICS.flatMap(tp => tp.items.filter(it => it[lang] && it[lang].title).map(it => {
+    const set = (tp.groups || {})[it.group] || tp;
+    return { id: it.id, tp, it, set, v: it[lang], num: it.n ? `${set.label[lang]} ${it.n}` : tp.name[lang], cover: cv(it[lang]), title: plain(it[lang].title), sc: tp.accent || "#f5f5f7", art: it.art };
   }));
 }
+const listOf = id => LIST.some(x => x.id === id) || id === "end" ? LIST : FULL.some(x => x.id === id) ? MIX : TOP.filter(x => x.tp === (TOP.find(y => y.id === id) || {}).tp);
+const findX = id => LIST.find(x => x.id === id) || FULL.find(x => x.id === id) || TOP.find(x => x.id === id);
+/* a whole series counts as watched when it was watched itself or all its parts were */
+const seenX = x => seen(x.id) || !!x.full && x.e.published.length >= x.e.parts && x.e.published.every(p => seen(p.id));
+const mins = x => T[lang].min(Math.round(x.v.min));
+/* small pictures show one band of the cover; topic covers are laid out differently, so they say which band (art, % from the top) */
+const artAt = (im, x) => { im.style.transform = x.art == null ? "" : `translate(-50%, -${+x.art}%)`; };
 
 /* coming-soon placeholders (data/future.json): cover only, never a video. A real entry in episodes.json for the
    same part and language always wins, so site_sync publishing a part replaces its placeholder with no edit here. */
@@ -117,23 +146,29 @@ let WT = null;
 function watchTarget() {
   const t = T[lang]; if (!LIST.length) return null;
   const nSeen = LIST.filter(x => seen(x.id)).length;
-  const last = LIST.find(x => x.id === (P.last || "").split(":")[0]);
+  const lastId = (P.last || "").split(":")[0], lastF = FULL.find(x => x.id === lastId);
+  const last = LIST.find(x => x.id === lastId);
   const newest = LIST[LIST.length - 1];
-  if (nSeen === LIST.length) return { mode: "done", x: newest, meta: t.doneMeta, btn: t.rewatch, pn: newest.num, nw: null, ratio: 0 };
-  if (!nSeen && !last) return { mode: "new", x: LIST[0], meta: t.min(1), btn: t.start, pn: "", nw: null, ratio: 0 };
-  const x = last && !seen(last.id) ? last : LIST.find(y => !seen(y.id));
-  const pr = prog(x.id);
-  const nw = newest.id !== x.id && !seen(newest.id) ? newest : null;
-  return { mode: "ret", x, meta: pr && pr.t ? t.left(fmt(pr.d - pr.t)) : t.cont, btn: t.cont, pn: x.num, nw, ratio: pr && pr.t ? pr.t / (pr.d || 1) : 0 };
+  const fresh = LIST.concat(FULL, TOP).reduce((a, b) => b.v.date >= a.v.date ? b : a);     /* the latest of everything */
+  const nwFor = x => fresh.id !== x.id && !seenX(fresh) ? fresh : null;
+  const tpx = TOP.find(x => x.id === (P.top || "").split(":")[0]);                          /* a topic video left in the middle */
+  if (tpx && !seen(tpx.id)) return target(tpx);
+  if (nSeen === LIST.length) return { mode: "done", x: newest, meta: t.doneMeta, btn: t.rewatch, pn: newest.num, nw: nwFor(newest), ratio: 0 };
+  if (!nSeen && !last && !lastF) return { mode: "new", x: LIST[0], meta: t.min(2), btn: t.start, pn: "", nw: null, ratio: 0 };
+  return target(lastF && MIX.slice(MIX.indexOf(lastF)).find(y => !seenX(y)) || (last && !seen(last.id) ? last : LIST.find(y => !seen(y.id))));
+  function target(x) {
+    const pr = prog(x.id);
+    return { mode: "ret", x, meta: pr && pr.t ? t.left(fmt(pr.d - pr.t)) : x.full ? mins(x) : t.cont, btn: t.cont, pn: x.pn || x.num, nw: nwFor(x), ratio: pr && pr.t ? pr.t / (pr.d || 1) : 0 };
+  }
 }
 function renderWatch() {
   WT = watchTarget(); if (!WT) return;
   const t = T[lang];
   document.body.dataset.mode = WT.mode;
-  $("#poster").style.setProperty("--sc", SC[WT.x.e.n]);
-  $("#dock").style.setProperty("--sc", SC[WT.x.e.n]);
+  $("#poster").style.setProperty("--sc", WT.x.sc);
+  $("#dock").style.setProperty("--sc", WT.x.sc);
   $("#dock").style.setProperty("--r", (WT.ratio || 0).toFixed(3));
-  $("#poster-img").src = WT.x.cover;
+  $("#poster-img").src = WT.x.cover; artAt($("#poster-img"), WT.x);
   $("#poster-pn").textContent = WT.x.num;
   $("#poster-meta").textContent = WT.meta;
   $("#poster-title").textContent = WT.x.title;
@@ -142,11 +177,17 @@ function renderWatch() {
   $("#cta-label").textContent = WT.btn; $("#cta-pn").textContent = WT.pn;
   const nr = $("#newrow"), nl = $("#newlink");
   if (WT.nw) {
-    nr.hidden = false; nr.dataset.id = WT.nw.id; nr.style.setProperty("--sc", SC[WT.nw.e.n]);
-    $("#nr-img").src = WT.nw.cover; $("#nr-pn").textContent = WT.nw.num; $("#nr-title").textContent = WT.nw.title;
-    nl.hidden = false; nl.dataset.id = WT.nw.id; $("#nl-pn").textContent = WT.nw.num;
-    nl.setAttribute("aria-label", `${t.newPart} ${WT.nw.num}. ${WT.nw.title}`);
-  } else { nr.hidden = true; nl.hidden = true; }
+    nr.hidden = false; nr.dataset.id = WT.nw.id; nr.style.setProperty("--sc", WT.nw.sc); artAt($("#nr-img"), WT.nw);
+    const part = LIST.includes(WT.nw); $(".nr-k", nr).textContent = part ? t.newPart : t.newAny; $("[data-t]", nl).textContent = part ? t.newShort : WT.x.p ? t.newAnyShort : t.newAny;
+    $("#nr-img").src = WT.nw.cover; $("#nr-pn").textContent = WT.nw.tp && !WT.nw.it.n ? "" : WT.nw.num; $("#nr-title").textContent = WT.nw.title;
+    nl.hidden = false; nl.dataset.id = WT.nw.id; $("#nl-pn").textContent = WT.x.p ? WT.nw.num : "";
+    nl.setAttribute("aria-label", `${part ? t.newPart : t.newAnyShort} ${WT.nw.num}. ${WT.nw.title}`);
+  } else {
+    /* a first visit: the same small link offers the whole first series */
+    const fw = WT.mode === "new" && FULL.find(f => f.e === WT.x.e);
+    nr.hidden = true; nl.hidden = !fw;
+    if (fw) { nl.dataset.id = fw.id; $("[data-t]", nl).textContent = t.whole; $("#nl-pn").textContent = ""; nl.setAttribute("aria-label", `${fw.num}. ${fw.title}`); }
+  }
   $("#dock-img").src = WT.x.cover; $("#dock-pn").textContent = WT.x.num; $("#dock-label").textContent = WT.mode === "ret" ? t.cont : WT.btn;
   $("#dock-left").textContent = WT.mode === "done" ? "" : WT.meta;
   $("#dock-info").setAttribute("aria-label", `${t.watch} ${WT.x.num}. ${WT.x.title}`);
@@ -179,6 +220,49 @@ function renderMap() {
 }
 
 /* ── series blocks ───────────────────────────────────── */
+function cardHTML(x) {
+  const t = T[lang], s = seen(x.id), isCur = WT && WT.mode === "ret" && WT.x.id === x.id;
+  const pr = prog(x.id);
+  const bar = isCur && pr && pr.t ? `<span class="cbar"><i style="transform:scaleX(${(pr.t / pr.d).toFixed(3)})"></i></span>` : "";
+  return `<li><a class="card" href="?v=${x.id}" data-id="${x.id}" aria-label="${esc(t.coverLabel(x.num, x.title, s))}">
+    <span class="cpic"><img src="${x.cover}" alt="" width="540" height="960" loading="lazy" decoding="async">${bar}</span>
+    <span class="cmeta"><span class="pn">${esc(x.num)}</span>${s ? `<span class="ck">${icon("i-check")}</span>` : ""}${isCur ? `<span class="cnow">${esc(WT.meta)}</span>` : ""}</span></a></li>`;
+}
+/* minutes, or what is left, or a tick with "watched" */
+function stateHTML(x) {
+  const t = T[lang], pr = prog(x.id);
+  return seenX(x) ? `<span class="done"><span class="ck">${icon("i-check")}</span>${t.seen}</span>` : pr && pr.t ? esc(t.left(fmt(pr.d - pr.t))) : mins(x);
+}
+/* the whole series: one line under the question, same height as a finger */
+function fullRow(x) {
+  return `<a class="fullrow" href="?v=${x.id}" data-id="${x.id}"><span class="fr-p">${icon("i-play")}</span><span class="fr-t">${T[lang].whole}<span class="fr-m"> · ${stateHTML(x)}</span></span>${icon("i-chev")}</a>`;
+}
+/* one video of a topic: a wide row */
+function wideRow(x) {
+  return `<li><a class="wrow" href="?v=${x.id}" data-id="${x.id}"><span class="wr-th"><img src="${x.cover}" alt="" width="540" height="960" loading="lazy" decoding="async" style="transform:translate(-50%, -${+(x.art ?? 38)}%)"></span>
+    <span class="wr-tx">${x.it.n ? `<span class="pn">${esc(x.num)}</span>` : ""}<span class="wr-t">${esc(x.title)}</span><span class="wr-m">${stateHTML(x)}</span></span>${icon("i-chev")}</a></li>`;
+}
+/* topics beside the course. One rule for all: a single video = a row, two and more numbered ones = a shelf; nothing released = no topic at all */
+function renderTopics() {
+  const t = T[lang], on = TOPICS.filter(tp => TOP.some(x => x.tp === tp));
+  $("#topics").innerHTML = on.map(tp => {
+    const items = TOP.filter(x => x.tp === tp), sets = [...new Set(items.filter(x => x.it.n).map(x => x.set))].map(set => ({ set, xs: items.filter(x => x.it.n && x.set === set) }));
+    const rows = items.filter(x => !x.it.n).concat(...sets.filter(s => s.xs.length === 1).map(s => s.xs));
+    const shelves = sets.filter(s => s.xs.length > 1);
+    return `<section class="series wrap topic${tp.mark ? "" : " bare"}" id="${esc(tp.id)}" style="--sc:${esc(tp.accent || "#f5f5f7")}" aria-labelledby="th-${esc(tp.id)}">
+      <div class="s-side"><div class="s-head">${tp.mark ? `<span class="s-num" aria-hidden="true">${esc(tp.mark[lang])}</span>` : ""}
+        <div class="s-id">${tp.mark ? `<p class="s-meta kick">${t.eps(items.length)}</p>` : ""}<h2 class="s-name" id="th-${esc(tp.id)}">${esc(tp.name[lang])}</h2></div></div>
+        ${tp.sub ? `<p class="s-q">${esc(tp.sub[lang])}</p>` : ""}</div>
+      <div class="s-body">${rows.length ? `<ol class="wrows">${rows.map(wideRow).join("")}</ol>` : ""}
+      ${shelves.map(s => `${s.set !== tp ? `<h3 class="t-sub">${esc(s.set.name[lang])}</h3>` : ""}<div class="s-main"><ol class="shelf">${s.xs.map(cardHTML).join("")}</ol>
+        <div class="sh-nav" hidden><button type="button" class="sh-b" data-sh="-1" aria-label="${t.shPrev}">${icon("i-chev")}</button><button type="button" class="sh-b" data-sh="1" aria-label="${t.shNext}">${icon("i-chev")}</button></div></div>`).join("")}</div>
+    </section>`;
+  }).join("");
+  const links = on.map(tp => `<a href="#${esc(tp.id)}">${esc(tp.name[lang])}</a>`).join("");
+  $("#nav-topics").innerHTML = links;
+  $("#topic-row").hidden = !on.length; $("#topic-row").setAttribute("aria-label", t.topicsNav);
+  $("#topic-row").innerHTML = `<a href="#s0">${t.chips}</a>${links}`;
+}
 function miniKeys(cls = "mk") { return `<span class="${cls}" aria-hidden="true">${[3, 2, 1, 0].map(i => `<b data-bit="${i}">0</b>`).join("")}</span>`; }
 function renderSeries() {
   const t = T[lang];
@@ -196,14 +280,8 @@ function renderSeries() {
     const futCard = f => `<li><span class="card fut" role="link" aria-disabled="true" aria-label="${esc(t.soonLabel(f.num, f.title))}">
         <span class="cpic"><img src="${f.cover}" alt="" width="540" height="960" loading="lazy" decoding="async"><span class="soon" aria-hidden="true">${icon("i-lock")}${t.soon}</span></span>
         <span class="cmeta"><span class="pn">${f.num}</span></span></span></li>`;
-    const cards = items.map(x => ({ k: x.p.k, h: (() => {
-      const s = seen(x.id), isCur = WT && WT.mode === "ret" && WT.x.id === x.id;
-      const pr = prog(x.id);
-      const bar = isCur && pr && pr.t ? `<span class="cbar"><i style="transform:scaleX(${(pr.t / pr.d).toFixed(3)})"></i></span>` : "";
-      return `<li><a class="card" href="?v=${x.id}" data-id="${x.id}" aria-label="${esc(t.coverLabel(x.num, x.title, s))}">
-        <span class="cpic"><img src="${x.cover}" alt="" width="540" height="960" loading="lazy" decoding="async">${bar}</span>
-        <span class="cmeta"><span class="pn">${x.num}</span>${s ? `<span class="ck">${icon("i-check")}</span>` : ""}${isCur ? `<span class="cnow">${esc(WT.meta)}</span>` : ""}</span></a></li>`;
-    })() })).concat(fut.map(f => ({ k: f.k, h: futCard(f) }))).sort((a, b) => a.k - b.k).map(c => c.h).join("");
+    const whole = FULL.find(x => x.e === e);
+    const cards = items.map(x => ({ k: x.p.k, h: cardHTML(x) })).concat(fut.map(f => ({ k: f.k, h: futCard(f) }))).sort((a, b) => a.k - b.k).map(c => c.h).join("");
     html += `<section class="series wrap${e.n % 2 ? " alt" : ""}${app ? " feat" : ""}" id="s${e.n}" style="--sc:${SC[e.n]}" aria-labelledby="sh${e.n}">
       <div class="s-side">
         <div class="s-head">
@@ -211,6 +289,7 @@ function renderSeries() {
           <div class="s-id"><p class="s-meta kick">${t.sMeta(e.n, e.parts)}</p><h2 class="s-name" id="sh${e.n}">${esc(e.name[lang])}</h2>${ticksHTML(e, "s-ticks")}</div>
         </div>
         ${first ? `<p class="s-q">${esc(t.q(first.title))}</p>` : ""}
+        ${whole ? fullRow(whole) : ""}
         ${app ? `<a class="tryrow" href="${app.href}?lang=${lang}">${miniKeys()}<span>${esc(t.tryRow)}</span>${icon("i-arrow")}</a>` : ""}
       </div>
       <div class="s-main">
@@ -221,6 +300,7 @@ function renderSeries() {
     </section>`;
   });
   $("#series").innerHTML = html;
+  renderTopics();
   requestAnimationFrame(shelfNav);
   $("#later-list").innerHTML = later;
   $("#later").hidden = !later;
@@ -229,7 +309,7 @@ function renderSeries() {
 
 /* desktop shelves: arrows only where the row overflows, disabled at the ends */
 function shelfNav() {
-  $$("#series .s-main").forEach(m => {
+  $$("#series .s-main, #topics .s-main").forEach(m => {
     const sh = $(".shelf", m), nav = $(".sh-nav", m); if (!sh || !nav) return;
     const over = innerWidth >= 1024 && sh.scrollWidth > sh.clientWidth + 2;
     nav.hidden = !over; m.classList.toggle("over", over);
@@ -351,9 +431,11 @@ const Counter = (() => {
 
 /* ── player ──────────────────────────────────────────── */
 const player = $("#player"), reel = $("#reel");
+let PL = [];   /* what the open player goes through: LIST, MIX or the videos of one topic */
 let cur = -1, media = null, sim = null, muted = false, lastFocus = null, toastTimer = 0, io = null, rate = 1;
 function seriesItems(e) { return LIST.filter(x => x.e === e); }
 function segHTML(x) {
+  if (!x.p) return `<div class="segs" aria-hidden="true"><i class="c"><b></b></i></div>`;
   const its = seriesItems(x.e);
   return `<div class="segs" aria-hidden="true">${its.map(y => `<i class="${y.p.k < x.p.k ? "d" : y.p.k === x.p.k ? "c" : ""}"><b></b></i>`).join("")}</div>`;
 }
@@ -368,7 +450,9 @@ function linksHTML(x) {
 }
 function slideHTML(x, i) {
   const t = T[lang];
-  return `<section class="slide" data-i="${i}" aria-label="${x.num}" style="--sc:${SC[x.e.n]}">
+  const big = x.p ? [x.num, x.e.name[lang], t.partOf(x.p.k, x.e.parts)] : x.full ? [x.e.n, x.e.name[lang], `${t.whole} · ${mins(x)}`] : [x.num, x.title, mins(x)];
+  const mid = x.p ? `${t.partOf(x.p.k, x.e.parts)} · ${x.e.name[lang]}` : x.title;
+  return `<section class="slide" data-i="${i}" aria-label="${esc(x.num)}" style="--sc:${x.sc}">
     <div class="stage">
       <div class="frame" data-i="${i}">
         <img src="${Math.abs(i - curWant) <= 1 ? x.cover : ""}" data-src="${x.cover}" alt="" width="540" height="960">
@@ -379,8 +463,8 @@ function slideHTML(x, i) {
       </div>
       <div class="info">
         <div class="i-nav"><button type="button" class="p-icon" data-go="-1" aria-label="${t.prev}">${icon("i-up")}</button><button type="button" class="p-icon" data-go="1" aria-label="${t.next}">${icon("i-down")}</button></div>
-        <div class="i-big" aria-hidden="true"><span class="pn">${x.num}</span><span class="i-ep">${esc(x.e.name[lang])}</span><span class="i-pt">${t.partOf(x.p.k, x.e.parts)}</span></div>
-        <p class="i-line"><span class="pn">${x.num}</span><span class="i-mid">${t.partOf(x.p.k, x.e.parts)} · ${esc(x.e.name[lang])}</span><span class="i-time">0:00 / 0:00</span></p>
+        <div class="i-big" aria-hidden="true"><span class="pn${x.tp ? " word" : ""}">${esc(big[0])}</span><span class="i-ep">${esc(big[1])}</span><span class="i-pt">${esc(big[2])}</span></div>
+        <p class="i-line"><span class="pn">${x.num}</span><span class="i-mid">${esc(mid)}</span><span class="i-time">0:00 / 0:00</span></p>
         <div class="track" role="slider" tabindex="0" aria-label="${x.num}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="tr-line"><i></i></span><b></b></div>
         <p class="i-links">${linksHTML(x)}</p>
       </div>
@@ -388,26 +472,27 @@ function slideHTML(x, i) {
   </section>`;
 }
 function endHTML() {
-  const t = T[lang], ch = DATA.channels[lang] || {};
-  return `<section class="slide end" data-i="${LIST.length}"><div class="end-in">
+  const t = T[lang], ch = DATA.channels[lang] || {}, tp = PL.length && PL[0].tp;
+  return `<section class="slide end" data-i="${PL.length}"><div class="end-in">
     <span class="mark" aria-hidden="true"><i></i><b></b><i></i></span>
-    <h2>${t.endTitle}</h2><p>${t.endText}</p>
-    <div class="end-ctr" data-ctr-slot="end"></div>
+    <h2>${tp ? t.topicEnd : t.endTitle}</h2><p>${tp ? t.topicEndText : t.endText}</p>
+    ${tp ? "" : `<div class="end-ctr" data-ctr-slot="end"></div>`}
     <p class="end-links"><button type="button" class="to-course">${t.toCourse}</button>${ch.instagram ? `<span class="sep" aria-hidden="true">·</span><a href="${ch.instagram}" rel="noopener">Instagram ${icon("i-out")}</a>` : ""}</p>
   </div></section>`;
 }
 let curWant = 0;
 function openPlayer(id, push = true) {
-  const i = id === "end" ? LIST.length : Math.max(0, LIST.findIndex(x => x.id === id));
+  PL = listOf(id);
+  const i = id === "end" ? PL.length : Math.max(0, PL.findIndex(x => x.id === id));
   lastFocus = document.activeElement; curWant = i;
-  reel.innerHTML = LIST.map(slideHTML).join("") + endHTML();
-  Counter.mount($("[data-ctr-slot=end]", reel), "end");
+  reel.innerHTML = PL.map(slideHTML).join("") + endHTML();
+  const slot = $("[data-ctr-slot=end]", reel); if (slot) Counter.mount(slot, "end");
   player.hidden = false; layoutPlayer();
   player.classList.remove("enter"); void player.offsetWidth; if (!reduced()) player.classList.add("enter");
   document.documentElement.classList.add("lock");
   dockShow(false);
   reel.scrollTop = i * reel.clientHeight;
-  const vid = i >= LIST.length ? "end" : LIST[i].id;
+  const vid = i >= PL.length ? "end" : PL[i].id;
   const u = new URL(location.href); u.searchParams.set("v", vid);
   if (push) history.pushState({ v: vid }, "", u); else history.replaceState({ v: vid }, "", u);
   cur = -1; activate(i);
@@ -457,11 +542,13 @@ function activate(i) {
   if (i === cur) return;
   stopMedia(); hideToast(); cur = i;
   const u = new URL(location.href);
-  if (i >= LIST.length) { u.searchParams.set("v", "end"); history.replaceState({ v: "end" }, "", u); return; }
-  const x = LIST[i], f = frameOf(i);
+  if (i >= PL.length) { u.searchParams.set("v", "end"); history.replaceState({ v: "end" }, "", u); return; }
+  const x = PL[i], f = frameOf(i);
   [i - 1, i, i + 1].forEach(j => { const fr = frameOf(j); if (fr) { const im = fr.querySelector("img"); if (!im.getAttribute("src")) im.src = im.dataset.src; } });
   u.searchParams.set("v", x.id); history.replaceState({ v: x.id }, "", u);
-  const pr = prog(x.id), src = vsrc(x), t = T[lang];
+  const pr = prog(x.id), t = T[lang];
+  files = filesOf(x); fi = 0;
+  const src = files.length ? files[0].src : "";
   f.classList.remove("paused");
   if (!src) { showNote(f, x, t.siteSoon); $(".i-time", slideOf(i)).textContent = ""; userAct = true; return; }
   /* created only here: on a tap on a card or a swipe inside the open player; neighbours keep just the cover */
@@ -469,9 +556,15 @@ function activate(i) {
   media.playsInline = true; media.setAttribute("playsinline", ""); media.preload = "none"; media.poster = x.cover; media.src = src; media.muted = muted;
   f.insertBefore(media, f.querySelector(".glyph"));
   const m = media;
-  m.addEventListener("loadedmetadata", () => { if (pr && pr.t && !pr.done && pr.t < m.duration - 3) m.currentTime = pr.t; paint(); });
+  let first = true;
+  m.addEventListener("loadedmetadata", () => {
+    if (first) { first = false; if (pr && pr.t && !pr.done && pr.t < now()[1] - 3) seekAbs(pr.t); }
+    else if (pendT) { m.currentTime = pendT; }
+    m.playbackRate = rate;
+    pendT = 0; paint();
+  });
   m.addEventListener("timeupdate", () => { paint(); if (Math.floor(m.currentTime) % 5 === 0) record(); });
-  m.addEventListener("ended", () => { record(true, true); autoNext(); });
+  m.addEventListener("ended", () => { if (fi < files.length - 1) { loadFile(fi + 1, 0, true); return; } record(true, true); autoNext(); });
   m.addEventListener("pause", () => record());
   m.addEventListener("error", () => {   /* once, no retry loop */
     if (media !== m) return;
@@ -481,21 +574,47 @@ function activate(i) {
   else f.classList.add("paused");
   userAct = true;
 }
-function now() { if (media) return [media.currentTime || 0, media.duration || SIM_D]; if (sim) return [sim.t / SIM * sim.d, sim.d]; return [0, 1]; }
+/* a video is one file or a list of pieces cut at part borders and played in a row as one (a file on GitHub is limited to 100 MB);
+   pieces: "video": ["a.mp4", "b.mp4"] with "secs": [612.4, 230.1], the length of every piece */
+let files = [], fi = 0, pendT = 0;
+function filesOf(x) {
+  const v = x && x.v && x.v.video, a = (Array.isArray(v) ? v : [v]).filter(Boolean).map(u => vsrc({ v: { video: u } }));
+  const secs = a.length > 1 && Array.isArray(x.v.secs) && x.v.secs.length === a.length ? x.v.secs : [];
+  let at = 0; return a.map((src, i) => { const o = { src, at, sec: +secs[i] || 0 }; at += o.sec; return o; });
+}
+const totalSec = () => files.length > 1 ? files.reduce((s, f) => s + f.sec, 0) : 0;
+function loadFile(i, t, play) {
+  fi = i; pendT = t; media.src = files[i].src;
+  if (play) media.play().catch(() => { const f = frameOf(cur); f && f.classList.add("paused"); });
+}
+function seekAbs(t) {
+  let i = fi; if (totalSec()) { i = files.length - 1; while (i > 0 && t < files[i].at) i--; }
+  if (i === fi) media.currentTime = Math.max(0, t - files[i].at); else loadFile(i, Math.max(0, t - files[i].at), !media.paused);
+}
+function now() { if (media) return [(files[fi] ? files[fi].at : 0) + (media.currentTime || pendT || 0), totalSec() || media.duration || SIM_D]; if (sim) return [sim.t / SIM * sim.d, sim.d]; return [0, 1]; }
 function paint() {
   const s = slideOf(cur); if (!s) return;
   const [t, d] = now(); const r = Math.max(0, Math.min(1, t / (d || 1)));
-  const tr = $(".track", s); tr.style.setProperty("--r", r); tr.setAttribute("aria-valuenow", Math.round(r * 100));
+  const tr = $(".track", s); if (!tr) return;   /* the last slide has no track */
+  tr.style.setProperty("--r", r); tr.setAttribute("aria-valuenow", Math.round(r * 100));
   $(".i-time", s).textContent = `${fmt(t)} / ${fmt(d)}`;
   const seg = $(".segs i.c b", s); if (seg) seg.style.transform = `scaleX(${r.toFixed(4)})`;
 }
 function record(force, ended) {
-  const x = LIST[cur]; if (!x || (!media && !sim)) return;
+  const x = PL[cur]; if (!x || (!media && !sim)) return;
   const [t, d] = now();
   const k = key(x.id), o = P[k] || { ...(prog(x.id) || { t: 0, d, done: false, n: 0 }) };
   o.t = Math.round(t); o.d = Math.round(d); o.at = new Date().toISOString().slice(0, 10);
   if (ended || t / d >= .9) { if (!o.done) o.n = (o.n || 0) + 1; o.done = true; }
-  P[k] = o; P.last = k; saveP();
+  P[k] = o;
+  if (x.tp) { if (o.done) delete P.top; else if (o.t >= 3) P.top = k; }
+  else { P.last = k; delete P.top; if (x.full) markParts(x, t, o.done); }
+  saveP();
+}
+/* the whole series marks its parts: all of them at the end, and on the way those whose end is already behind ("marks" = start second of every part) */
+function markParts(x, t, all) {
+  const m = x.v.marks || [];
+  x.e.published.forEach(p => { if (!seen(p.id) && (all || m[p.k] && t >= m[p.k])) P[key(p.id)] = { t: 0, d: 0, done: true, n: 1, at: new Date().toISOString().slice(0, 10) }; });
 }
 function togglePlay() {
   const f = frameOf(cur); if (!f) return;
@@ -505,20 +624,22 @@ function togglePlay() {
 }
 let unmuteOnTap = true;
 function seekRel(s) {
-  if (media) media.currentTime = Math.max(0, Math.min(media.duration || 0, media.currentTime + s));
+  if (media) { const [t, d] = now(); seekAbs(Math.max(0, Math.min(d || 0, t + s))); }
   else if (sim) sim.t = Math.max(0, Math.min(SIM, sim.t + s * SIM / sim.d));
   paint();
 }
-function seekTo(r) { if (media && media.duration) media.currentTime = r * media.duration; else if (sim) sim.t = r * SIM; paint(); }
+function seekTo(r) { if (media && media.duration) seekAbs(r * now()[1]); else if (sim) sim.t = r * SIM; paint(); }
 function go(d) {
-  const j = Math.max(0, Math.min(LIST.length, cur + d));
+  const j = Math.max(0, Math.min(PL.length, cur + d));
   reel.scrollTo({ top: j * reel.clientHeight, behavior: reduced() ? "auto" : "smooth" });
 }
 function autoNext() {
-  if (reduced() || cur >= LIST.length) return;
-  let s = 3; const t = T[lang];
-  $("#p-toast").hidden = false; $("#p-toast-text").textContent = t.nextIn(s);
-  toastTimer = setInterval(() => { s--; if (s <= 0) { hideToast(); go(1); } else $("#p-toast-text").textContent = t.nextIn(s); }, 1000);
+  if (reduced() || cur >= PL.length) return;
+  let s = 3; const t = T[lang], nx = PL[cur + 1];
+  if (PL !== LIST && !nx) { go(1); return; }
+  const say = () => PL === LIST ? t.nextIn(s) : nx.full ? t.nextFull(nx.e.n, s) : t.nextNum(nx.num, s);
+  $("#p-toast").hidden = false; $("#p-toast-text").textContent = say();
+  toastTimer = setInterval(() => { s--; if (s <= 0) { hideToast(); go(1); } else $("#p-toast-text").textContent = say(); }, 1000);
 }
 function hideToast() { clearInterval(toastTimer); $("#p-toast").hidden = true; }
 function syncMute() {
@@ -603,7 +724,7 @@ document.addEventListener("keydown", ev => {
 addEventListener("popstate", () => {
   const v = new URLSearchParams(location.search).get("v");
   if (!v && !player.hidden) closePlayer(true);
-  else if (v && player.hidden && (v === "end" || LIST.find(x => x.id === v))) { openedByPush = false; openPlayer(v, false); }
+  else if (v && player.hidden && (v === "end" || findX(v))) { openedByPush = false; openPlayer(v, false); }
 });
 addEventListener("pagehide", () => record());
 addEventListener("resize", () => { if (!player.hidden) { layoutPlayer(); reel.scrollTop = cur * reel.clientHeight; } });
@@ -614,14 +735,16 @@ $("#cta").addEventListener("click", () => WT && open(WT.x.id));
 $("#poster-art").addEventListener("click", () => WT && open(WT.x.id));
 $("#dock-info").addEventListener("click", () => WT && open(WT.x.id));
 $("#dock-go").addEventListener("click", () => WT && open(WT.x.id));
-$("#series").addEventListener("click", ev => { const b = ev.target.closest(".sh-b"); if (!b) return;
+[$("#series"), $("#topics")].forEach(box => {
+box.addEventListener("click", ev => { const b = ev.target.closest(".sh-b"); if (!b) return;
   const sh = $(".shelf", b.closest(".s-main")); sh.scrollBy({ left: +b.dataset.sh * (sh.clientWidth - 120), behavior: reduced() ? "auto" : "smooth" }); });
-$("#series").addEventListener("scroll", ev => { if (ev.target.classList && ev.target.classList.contains("shelf")) shelfNav(); }, true);
+box.addEventListener("scroll", ev => { if (ev.target.classList && ev.target.classList.contains("shelf")) shelfNav(); }, true);
+box.addEventListener("click", ev => { const c = ev.target.closest(".card, .fullrow, .wrow"); if (c && c.dataset.id) { ev.preventDefault(); open(c.dataset.id); } });
+});
 addEventListener("resize", () => shelfNav());
 $("#reload").addEventListener("click", () => location.reload());
 $("#newrow").addEventListener("click", ev => { ev.preventDefault(); open(ev.currentTarget.dataset.id); });
 $("#newlink").addEventListener("click", ev => { ev.preventDefault(); open(ev.currentTarget.dataset.id); });
-$("#series").addEventListener("click", ev => { const c = ev.target.closest(".card"); if (c && c.dataset.id) { ev.preventDefault(); open(c.dataset.id); } });
 $$(".lang button").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.lang === lang) return;
   const y = scrollY;
@@ -648,12 +771,14 @@ async function boot() {
   $("#bin-link").href = `/binary.html?lang=${lang}`;
   applyLang(); syncMute();
   try {
-    const [d, a, f] = await Promise.all([
+    const [d, a, f, tp] = await Promise.all([
       fetch("/data/episodes.json").then(r => { if (!r.ok) throw 0; return r.json(); }),
       fetch("apps.json").then(r => r.ok ? r.json() : { apps: [] }).catch(() => ({ apps: [] })),
       fetch("/data/future.json").then(r => r.ok ? r.json() : { parts: [] }).catch(() => ({ parts: [] })),
+      fetch("/data/topics.json").then(r => r.ok ? r.json() : { topics: [] }).catch(() => ({ topics: [] })),
     ]);
     FUT = Array.isArray(f && f.parts) ? f.parts : [];
+    TOPICS = Array.isArray(tp && tp.topics) ? tp.topics : [];
     DATA = d; APPS = Array.isArray(a) ? { apps: a, next: [] } : a;
   } catch (e) {
     /* graceful: the page keeps its frame and the counter still works; the hero says what happened and offers a reload */
@@ -665,11 +790,16 @@ async function boot() {
   }
   const st = qs.get("state");
   if (st === "new" || st === "returning" || st === "done") seedState(st);
+  /* a link straight to a topic (#name) or a video (?v=id) that exists only in the other language opens in that language */
+  const hash = location.hash.slice(1), htp = TOPICS.find(x => x.id === hash), other = lang === "ru" ? "en" : "ru";
+  const v0 = qs.get("v"), aim = htp && !v0 ? htp.items : TOPICS.flatMap(x => x.items).concat(DATA.episodes.flatMap(e => e.published.concat({ ...e.full, id: `s${DATA.season.n}e${e.n}full` }))).filter(i => i.id === v0);
+  if (aim.length && !qs.get("lang") && !aim.some(i => i[lang]) && aim.some(i => i[other])) { lang = other; $("#bin-link").href = `/binary.html?lang=${lang}`; }
   renderAll();
+  if (htp && $("#" + CSS.escape(hash)) && !qs.get("v")) $("#" + CSS.escape(hash)).scrollIntoView();
   ioDock.observe($("#cta")); ioDock.observe($("#apps"));
   addEventListener("scroll", () => { cancelAnimationFrame(dockRaf); dockRaf = requestAnimationFrame(onDock); }, { passive: true });
   const v = qs.get("v");
-  if (v && (v === "end" || LIST.find(x => x.id === v))) { openedByPush = false; unmuteOnTap = false; muted = false; userAct = false; syncMute(); openPlayer(v, false); }
+  if (v && (v === "end" || findX(v))) { openedByPush = false; unmuteOnTap = false; muted = false; userAct = false; syncMute(); openPlayer(v, false); }
   document.body.classList.add("ready");
 }
 boot();

@@ -10,6 +10,7 @@
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/topics.css">
 </head>
 <body>
 
@@ -35,6 +36,7 @@
   </a>
   <nav class="nav" id="nav" aria-label="Разделы">
     <a href="#s0" data-t="navCourse">Курс</a>
+    <span class="nav-topics" id="nav-topics"></span>
     <a href="#apps" data-t="navApps">Попробуйте</a>
   </nav>
   <div class="lang" role="group" aria-label="Language">
@@ -78,6 +80,8 @@
 
   </section>
 
+  <nav class="topics wrap" id="topic-row" hidden></nav>
+
   <nav class="map wrap" id="map-sec" aria-labelledby="map-title">
     <div class="map-head kick"><h2 id="map-title" data-t="map">Карта курса</h2><span id="map-count"></span></div>
     <ol class="map-row" id="map"></ol>
@@ -90,6 +94,8 @@
     <h2 class="kick" id="later-title" data-t="later">Дальше в курсе</h2>
     <ol id="later-list"></ol>
   </section>
+
+  <div id="topics"></div>
 
   <section class="apps wrap" id="apps" aria-labelledby="apps-title">
     <span class="mark" aria-hidden="true"><i></i><b></b><i></i></span>
