@@ -1,4 +1,43 @@
 {
  "_doc": "Topics beside the chip course. ONLY released videos go here, per language: no language block = not shown in that language. n = number inside a numbered series (one video = a row, two and more = a shelf); no n = a single video, always a row. art = which part of the cover a small picture shows, percent from the top. A topic is written here together with its first released video.",
- "topics": []
+ "topics": [
+  {
+   "id": "electronics",
+   "name": {
+    "ru": "Электроника",
+    "en": "Electronics"
+   },
+   "items": [
+    {
+     "id": "electrons",
+     "art": 27,
+     "ru": {
+      "title": "Электроны",
+      "date": "2026-12-10",
+      "min": 7,
+      "cover": "img/covers_topics/ru/electrons.jpg",
+      "video": [
+       "https://alexnasa89.github.io/circuitarium-media-2/ru/electrons_1.mp4",
+       "https://alexnasa89.github.io/circuitarium-media-2/ru/electrons_2.mp4"
+      ],
+      "secs": [
+       317.0,
+       93.583
+      ],
+      "instagram": "https://www.instagram.com/reel/DgxU_UCBhle/"
+     },
+     "en": {
+      "title": "Electrons",
+      "date": "2026-12-12",
+      "min": 7,
+      "cover": "img/covers_topics/en/electrons.jpg",
+      "video": [
+       "https://alexnasa89.github.io/circuitarium-media-2/en/electrons.mp4"
+      ],
+      "instagram": "https://www.instagram.com/reel/Dg2z6UIMzY4/"
+     }
+    }
+   ]
+  }
+ ]
 }
