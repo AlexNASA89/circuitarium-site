@@ -803,7 +803,8 @@
       "date": "2026-12-29",
       "youtube": "j-JwkwAjCI4",
       "instagram": "https://www.instagram.com/reel/DhiP4nkB4Ls/",
-      "cover": "img/covers/en/7-3.jpg"
+      "cover": "img/covers/en/7-3.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/7-3.mp4"
      },
      "ru": {
       "title": "Где в калькуляторе {сумматор}?",
@@ -821,7 +822,8 @@
       "title": "Как чип {запоминает} цифру?",
       "date": "2026-12-29",
       "instagram": "https://www.instagram.com/reel/DhiPjTesHXl/",
-      "cover": "img/covers/ru/7-4.jpg"
+      "cover": "img/covers/ru/7-4.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/7-4.mp4"
      }
     }
    ]
