@@ -843,7 +843,8 @@
       "date": "2026-12-31",
       "youtube": "q3r8UF2KarA",
       "instagram": "https://www.instagram.com/reel/DhnZdgKIo34/",
-      "cover": "img/covers/en/7-5.jpg"
+      "cover": "img/covers/en/7-5.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/7-5.mp4"
      },
      "ru": {
       "title": "Почему флешка помнит {без питания}?",
@@ -861,7 +862,8 @@
       "title": "Наш транзистор и {телефонный}: в чём разница?",
       "date": "2026-12-31",
       "instagram": "https://www.instagram.com/reel/DhnZIekoaRr/",
-      "cover": "img/covers/ru/7-6.jpg"
+      "cover": "img/covers/ru/7-6.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/7-6.mp4"
      }
     }
    ]
