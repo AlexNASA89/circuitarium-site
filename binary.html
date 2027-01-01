@@ -193,6 +193,7 @@ try {
   if (s.bits === 8) S.bits = 8;
   if (Number.isInteger(s.n) && s.n >= 0) S.n = s.n % (1 << S.bits);
   if (s.sound === false) S.sound = false;
+  const g = localStorage.getItem("cx-snd"); if (g !== null) S.sound = g === "1"; /* one sound switch for all tools */
   if (s.music === true) S.music = true;
   if (Number.isFinite(s.vol) && s.vol >= 0 && s.vol <= 100) S.vol = Math.round(s.vol);
 } catch (e) {}
@@ -416,7 +417,7 @@ function setBits(b) {
   S.bits = b; S.n = S.n % (1 << b);
   build(); controls(); texts(); save(); clearMaxHint();
 }
-function toggleSound() { S.sound = !S.sound; controls(); save(); if (S.sound) ensureAudio(); }
+function toggleSound() { S.sound = !S.sound; controls(); save(); try { localStorage.setItem("cx-snd", S.sound ? "1" : "0"); } catch (e) {} if (S.sound) ensureAudio(); }
 function toggleMusic() { S.music = !S.music; controls(); save(); if (S.music) startMusic(); else stopMusic(); }
 function setLang(L) {
   if (L === lang) return;

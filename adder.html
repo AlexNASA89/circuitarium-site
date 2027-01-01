@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One plus one — Circuitarium</title>
+<meta name="description" content="Flip two digits and try three circuits. Only one of them adds 1 + 1 right. A small tool from Circuitarium, the 3D video course on how a chip works.">
+<meta property="og:title" content="One plus one — Circuitarium">
+<meta property="og:description" content="Flip two digits and try three circuits. Only one of them adds 1 + 1 right.">
+<meta name="theme-color" content="#0b0e15">
+<link rel="icon" type="image/png" href="brand/icon_64.png">
+<style>
+  :root {
+    --bg:#0b0e15; --panel:#121724; --panel2:#19202f; --line:#222a3b; --line2:#313b52;
+    --ink:#eef1f6; --dim:#99a3b5; --mute:#5f6a80;
+    --red:#ff5d52; --blue:#4a7dff;
+    --bar:56px; --r:16px;
+    --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.5 var(--font); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; text-decoration:none; }
+  button, input { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; border-radius:6px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ── top bar (same as index.html) ── */
+  .bar { position:sticky; top:0; z-index:30; background:rgba(11,14,21,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .bar .wrap { display:flex; align-items:center; gap:10px; height:var(--bar); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
+  .brand img { width:28px; height:auto; display:block; }
+  .lang { margin-left:auto; display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
+  .lang button { min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
+  .lang button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+
+  /* ── stage: sizes live in variables, so phone and desktop are one layout ── */
+  .stage { --tw:72px; --th:76px; --ow:58px; --oh:62px; --band:43px; --gate:51px; --outb:24px; --f:44px; --gap:6px;
+           min-height:calc(100vh - var(--bar) - 1px); min-height:calc(100dvh - var(--bar) - 1px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+           padding:8px 12px 4px; touch-action:manipulation; }
+  .col { width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; gap:var(--gap); }
+  .stage .eyebrow { text-align:center; line-height:18px; }
+
+  .box { position:relative; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:6px 8px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  .box.pulse { animation:pulse .7s ease-out; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(238,241,246,.5); } 100% { box-shadow:0 0 0 18px rgba(238,241,246,0); } }
+
+  /* wires: colour = the digit on the wire */
+  .wires { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .wires path { fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke:var(--blue); }
+  .wires .run { stroke-dasharray:1 2; }
+  .wires .gap { stroke:var(--panel); stroke-width:9; stroke-linecap:butt; }
+  .wires circle { fill:var(--blue); transition:fill .12s; }
+  .wires .one { stroke:var(--red); }
+  .wires circle.one { fill:var(--red); }
+
+  .tile { position:relative; display:grid; place-items:center; border-radius:8px; background:var(--bg); border:1.5px solid var(--line2); color:var(--blue); font-weight:800; line-height:1;
+          user-select:none; -webkit-user-select:none; overflow:hidden; box-shadow:inset 0 -8px 16px rgba(0,0,0,.4); transition:border-color .15s, box-shadow .15s, transform .08s; }
+  .tile::after { content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(0,0,0,.65); pointer-events:none; }
+  .tile.one { color:var(--red); border-color:var(--red); box-shadow:inset 0 0 16px rgba(255,93,82,.28), inset 0 -8px 16px rgba(0,0,0,.35); }
+  .tile span { display:block; }
+  .tile.flip span { animation:flip .22s ease-out; }
+  @keyframes flip { 0% { transform:scaleY(.1); opacity:.2; } 100% { transform:none; opacity:1; } }
+
+  /* inputs are keys: they stand on an edge and go down under the finger. outputs are flat. */
+  .in { display:flex; justify-content:center; align-items:flex-end; gap:10px; position:relative; }
+  .key { display:flex; flex-direction:column; align-items:center; }
+  .key i, .plus { font-style:normal; color:var(--dim); font-weight:700; }
+  .key i { font-size:12px; line-height:15px; }
+  .plus { width:26px; text-align:center; font-size:28px; font-weight:800; line-height:var(--th); }
+  .key .tile { width:var(--tw); height:var(--th); font-size:calc(var(--th) * .6); cursor:pointer; box-shadow:inset 0 -8px 16px rgba(0,0,0,.4), 0 3px 0 var(--line2); }
+  .key .tile.one { box-shadow:inset 0 0 16px rgba(255,93,82,.28), inset 0 -8px 16px rgba(0,0,0,.35), 0 3px 0 #8f3a38; }
+  .key .tile:active { transform:translateY(3px); box-shadow:inset 0 -8px 16px rgba(0,0,0,.4), 0 0 0 var(--line2); }
+  @media (hover:hover) { .key .tile:not(.one):hover { border-color:#4a5672; } }
+
+  .gates, .outs { display:grid; grid-template-columns:150fr 171fr; gap:12px; position:relative; }
+  .gates { margin-top:var(--band); }
+  .and { display:flex; flex-direction:column; align-items:center; justify-content:center; height:var(--gate); background:var(--panel2); border:1.5px solid var(--line2); border-radius:8px; line-height:1.15; }
+  .and b { font-size:17px; font-weight:800; }
+  .and small { font-size:12px; font-weight:600; color:var(--dim); }
+  .seg { display:flex; align-items:stretch; height:var(--gate); padding:2px; border-radius:8px; background:var(--panel2); border:1.5px solid var(--line2); }
+  .seg button { flex:1 1 0; min-width:52px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--dim); font-size:16px; font-weight:800; cursor:pointer; transition:background .12s, color .12s; }
+  .seg button:hover { color:var(--ink); }
+  .seg button[aria-checked="true"] { background:var(--ink); color:var(--bg); }
+  .outs { margin-top:var(--outb); }
+  .out { position:relative; display:flex; flex-direction:column; align-items:center; }
+  .out em { position:absolute; left:calc(50% + 7px); bottom:100%; height:var(--outb); display:flex; align-items:center; font-style:normal; font-size:12px; font-weight:600; color:var(--dim); white-space:nowrap; }
+  .out .tile { width:var(--ow); height:var(--oh); font-size:calc(var(--oh) * .62); }
+  .w { height:20px; line-height:20px; color:var(--dim); font-size:14px; font-weight:700; }
+  .w.on { color:var(--ink); }
+  .both { position:absolute; bottom:0; height:20px; line-height:20px; color:var(--ink); font-size:14px; font-weight:700; transform:translateX(-50%); opacity:0; transition:opacity .15s; }
+  .both.on { opacity:1; }
+
+  .dec { position:relative; font-size:var(--f); font-weight:800; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:pre; }
+  .r { position:relative; display:inline-block; transition:color .12s; }
+  /* the strike is slanted: a level one would hide inside the middle bar of a 3 */
+  .r::after, .strip s::after { content:""; position:absolute; left:-22%; right:-22%; top:calc(50% - 1px); height:3px; border-radius:2px; background:var(--ink); transform:rotate(-40deg) scaleX(0); }
+  .r.bad { color:var(--dim); }
+  .r.bad::after { transform:rotate(-40deg); transition:transform .16s ease-out; }
+  .sum { display:grid; place-items:center; color:var(--ink); font-size:15px; line-height:20px; height:40px; font-weight:600; text-align:center; text-wrap:balance; white-space:pre-line; }
+
+  .strip { list-style:none; width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .strip li { height:32px; display:grid; place-items:center; border:1px solid var(--line); border-radius:6px; color:#76829a; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; transition:color .15s, border-color .15s; }
+  .strip li.seen { color:var(--ink); border-color:var(--line2); }
+  .strip li.bad { color:var(--dim); border-style:dashed; border-color:#4a5672; }
+  .strip s { position:relative; display:inline-block; text-decoration:none; }
+  .strip s::after { left:-40%; right:-40%; top:calc(50% - .5px); height:1.5px; transform:rotate(-40deg); }
+  .strip li.now { border:1.5px solid var(--ink); }
+  .strip li.now.bad { border-style:dashed; }
+
+  .hint { color:var(--dim); font-size:13px; line-height:18px; text-align:center; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line2);
+         background:var(--panel); font-weight:700; font-size:15px; cursor:pointer; white-space:nowrap; transition:border-color .2s, background .2s, transform .1s; }
+  .btn:hover { border-color:#4a5672; }
+  .btn:active { transform:scale(.97); }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+  .tog i { position:relative; width:26px; height:14px; border-radius:7px; background:var(--line2); flex:none; transition:background .15s; }
+  .tog i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--dim); transition:transform .15s, background .15s; }
+  .tog[aria-pressed="true"] { border-color:#55607a; }
+  .tog[aria-pressed="true"] i { background:rgba(255,93,82,.35); }
+  .tog[aria-pressed="true"] i::after { transform:translateX(12px); background:var(--red); }
+  .tog[hidden] { display:none; }
+  .back { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--dim); font-size:14px; font-weight:600; }
+  .back:hover { color:var(--ink); }
+
+  @media (max-height:640px) {   /* small phones and phones with a browser toolbar */
+    .stage { --th:60px; --oh:50px; --band:36px; --gate:51px; --outb:22px; --f:38px; --gap:4px; }
+  }
+  @media (max-width:400px) { .hint { font-size:12px; } }
+  @media (max-width:899px) { html[lang="ru"] .seg button { font-size:14.5px; } }   /* «или» keeps air around it */
+  @media (max-width:599px) and (min-height:800px) {   /* tall phones: the digits take the free height */
+    .stage { --tw:84px; --th:94px; --ow:68px; --oh:76px; --band:52px; --gate:54px; --outb:28px; --f:56px; --gap:9px; }
+  }
+  @media (min-width:600px) and (min-height:760px) {
+    .stage { --tw:88px; --th:96px; --ow:72px; --oh:78px; --band:54px; --gate:54px; --outb:28px; --f:60px; --gap:8px; }
+    .stage .eyebrow { margin-bottom:2px; }
+    .box { padding:8px 12px 10px; }
+    .key i { font-size:14px; line-height:18px; }
+    .and b { font-size:19px; } .and small, .out em { font-size:13px; } .seg button { font-size:18px; }
+    .sum { font-size:17px; line-height:22px; height:44px; }
+    .strip { gap:8px; } .strip li { height:36px; font-size:16px; }
+    .hint { font-size:15px; line-height:20px; }
+  }
+  @media (min-width:600px) and (min-height:900px) {
+    .stage { --tw:104px; --th:118px; --ow:88px; --oh:98px; --band:64px; --gate:60px; --outb:32px; --f:76px; --gap:12px; }
+  }
+  @media (min-width:900px) {
+    .wrap { padding:0 28px; }
+    :root { --bar:64px; }
+    .brand { font-size:16px; }
+  }
+  /* phone on its side: the circuit left, the answer and the buttons right */
+  @media (orientation:landscape) and (max-height:500px) {
+    .stage { --th:60px; --oh:48px; --band:34px; --gate:51px; --outb:22px; --f:38px; }
+    .col { display:grid; max-width:760px; grid-template-columns:336px minmax(0,1fr); grid-template-rows:1fr repeat(5,auto) 1fr; gap:4px 20px; justify-items:center; }
+    .col > * { grid-column:2; }
+    .col > .box { grid-area:1/1/8/2; align-self:center; }
+    .stage .eyebrow { align-self:end; letter-spacing:.1em; }
+    .hint { min-height:36px; display:grid; place-items:center; text-wrap:balance; }
+    .back { align-self:start; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .tile.flip span, .box.pulse { animation:none; }
+    .tile, .btn, .tog i, .tog i::after, .seg button, .wires circle, .both, .r, .r.bad::after, .strip li { transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" id="brand" href="index.html"><img src="brand/icon_64.png" alt="" width="28" height="23"><span>CIRCUITARIUM</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+  </div>
+</div></header>
+
+<main class="stage" id="stage">
+  <div class="col">
+    <h1 class="eyebrow" id="eyebrow">Add two digits with two circuits</h1>
+    <div class="box" id="box">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <div class="in">
+        <div class="key"><i aria-hidden="true">A</i><button class="tile" type="button" id="inA"><span>0</span></button></div>
+        <span class="plus" aria-hidden="true">+</span>
+        <div class="key"><i aria-hidden="true">B</i><button class="tile" type="button" id="inB"><span>0</span></button></div>
+      </div>
+      <div class="gates">
+        <div class="and" id="and"><b id="andT">AND</b><small id="andR">both are ones</small></div>
+        <div class="seg" role="radiogroup" id="seg">
+          <button type="button" role="radio" data-gate="or">OR</button>
+          <button type="button" role="radio" data-gate="and">AND</button>
+          <button type="button" role="radio" data-gate="xor">XOR</button>
+        </div>
+      </div>
+      <div class="outs">
+        <div class="out"><em id="capC" aria-hidden="true">carry</em><div class="tile" role="img" id="outC"><span>0</span></div><div class="w" id="w2" aria-hidden="true">2</div></div>
+        <div class="out"><em id="capS" aria-hidden="true">sum digit</em><div class="tile" role="img" id="outS"><span>0</span></div><div class="w" id="w1" aria-hidden="true">1</div></div>
+        <div class="both" id="both" aria-hidden="true">+</div>
+      </div>
+    </div>
+    <div class="dec" id="dec" aria-hidden="true"><span id="q">0 + 0 = </span><span class="r" id="r">0</span></div>
+    <div class="sum" id="sum" aria-hidden="true"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+    <ul class="strip" id="strip"><li></li><li></li><li></li><li></li></ul>
+    <p class="hint" id="hint"></p>
+    <div class="ctl">
+      <button class="btn" type="button" id="reset">Reset</button>
+      <button class="btn tog" type="button" id="sound" aria-pressed="true"><span id="soundT">Sound</span><i aria-hidden="true"></i></button>
+    </div>
+    <a class="back" id="back" href="index.html">← Watch the course</a>
+  </div>
+</main>
+
+<script>
+/* Circuitarium "One plus one" (episode 5). One file, no network. Saved: language "cx-lang", sound "cx-snd". */
+(() => {
+const T = {
+  en: {
+    title:"One plus one — Circuitarium",
+    desc:"Flip two digits and try three circuits. Only one of them adds 1 + 1 right. A small tool from Circuitarium, the 3D video course on how a chip works.",
+    eyebrow:"Add two digits with two circuits", carry:"carry", sumDigit:"sum digit", both:"both are ones",
+    gate:{ or:"OR", and:"AND", xor:"XOR" }, seg:"Circuit for the sum digit", strip:"All four cases",
+    reset:"Reset", sound:"Sound", back:"← Watch the course", lang:"Language",
+    carryL:v => `Carry: ${v}`, sumL:v => `Sum digit: ${v}`, wrong:"wrong", right:"correct", notYet:"not tried yet",
+    start:"Tap A or B.",
+    ok:"Correct.",
+    left:(n, c) => n === 1 ? `One case left: ${c}.` : n === 2 ? "Two cases left." : "Three cases left.",
+    bad:(a, b, r) => `The circuit says ${r}. But ${a} + ${b} = ${a + b}.`,
+    swap:"Try another circuit on the right.",
+    two:"Carry lit, sum dark: 10, which is two.",
+    orEnd:"Three cases are right. Only one is wrong: 1 + 1.",
+    andEnd:"Only 0 + 0 comes out right here.",
+    done:"All four come out right. XOR and AND together are a half adder: 16 transistors.",
+    rule:{ or:"OR: a one if at least one input is a one", and:"AND: a one only when both inputs are ones", xor:"XOR: a one only when the inputs are different" }
+  },
+  ru: {
+    title:"Один плюс один — Circuitarium",
+    desc:"Переключай две цифры и пробуй три схемы. Верно складывает 1 + 1 только одна. Маленький инструмент от Circuitarium, 3D-видеокурса о том, как работает чип.",
+    eyebrow:"Сложи две цифры двумя схемами", carry:"перенос", sumDigit:"цифра суммы", both:"обе единицы",
+    gate:{ or:"«или»", and:"«и»", xor:"ксор" }, seg:"Схема для цифры суммы", strip:"Все четыре случая",
+    reset:"Сброс", sound:"Звук", back:"← Смотреть курс", lang:"Язык",
+    carryL:v => `Перенос: ${v}`, sumL:v => `Цифра суммы: ${v}`, wrong:"неверно", right:"верно", notYet:"ещё не проверен",
+    start:"Нажми на A или B.",
+    ok:"Верно.",
+    left:(n, c) => n === 1 ? `Остался один случай: ${c}.` : n === 2 ? "Осталось два случая." : "Осталось три случая.",
+    bad:(a, b, r) => `Схема ответила ${r}. Но ${a} + ${b} = ${a + b}.`,
+    swap:"Поставь справа другую схему.",
+    two:"Перенос горит, сумма нет: 10, то есть два.",
+    orEnd:"Три случая верны. Ошибка одна: 1 + 1.",
+    andEnd:"Здесь верен только 0 + 0.",
+    done:"Все четыре случая верны. Ксор и схема «и» вместе дают полусумматор: 16 транзисторов.",
+    rule:{ or:"«Или»: единица, если хотя бы на одном входе единица", and:"«И»: единица, только когда на обоих входах единицы", xor:"Ксор: единица, только когда входы разные" }
+  }
+};
+const $ = s => document.querySelector(s);
+const GATES = { or:(a, b) => a | b, and:(a, b) => a & b, xor:(a, b) => a ^ b };
+const ORDER = ["or", "and", "xor"];
+/* the signal goes down: inputs at 0, circuit outputs at OUT_MS, the line and the strip at LINE_MS */
+const OUT_MS = 110, LINE_MS = 200;
+const NOTES = [261.63, 293.66];
+const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function pickLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "ru" || q === "en") return q;
+  try { const s = localStorage.getItem("cx-lang"); if (s === "ru" || s === "en") return s; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ru") ? "ru" : "en";
+}
+let lang = pickLang();
+
+/* ── state: every visit starts at 0 + 0 with OR, the wrong answer is the lesson ── */
+const S = { a:0, b:0, gate:"or", seen:new Set([0]), swapped:false, done:false, told:false, sound:true };
+try {
+  const s = localStorage.getItem("cx-snd");
+  if (s === "0" || s === "1") S.sound = s === "1";
+  else S.sound = JSON.parse(localStorage.getItem("cx-bin") || "{}").sound !== false;
+} catch (e) {}
+
+/* what the two lamps read for a case, with the circuit that is plugged in now */
+function solve(a, b, gate = S.gate) {
+  const c = a & b, s = GATES[gate](a, b), r = 2 * c + s;
+  return { c, s, r, ok:r === a + b };
+}
+
+/* ── audio (as in the counter) ── */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null, sfx, audioOk = !!AC;
+function ensureAudio() {
+  if (!audioOk || !S.sound) return false;
+  try {
+    if (!ac) {
+      ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+      sfx = ac.createGain(); sfx.gain.value = .6; sfx.connect(comp);
+    }
+    if (ac.state !== "running" && ac.state !== "closed" && !document.hidden) { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+    return true;
+  } catch (e) { audioOk = false; $("#sound").hidden = true; return false; }
+}
+function tone(dest, type, freq, t, dur, peak) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
+}
+function click(i, on) { if (S.sound && ac) try { tone(sfx, "triangle", NOTES[i] * 2, ac.currentTime, 0.09, on ? 0.18 : 0.144); } catch (e) {} }
+function blip() { if (S.sound && ac) try { tone(sfx, "triangle", 130.81, ac.currentTime, 0.14, 0.18); } catch (e) {} }
+function fanfare() {
+  if (!S.sound || !ac) return;
+  try { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(sfx, "triangle", f, ac.currentTime + i * 0.09, 0.16, 0.16)); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (!ac) return;
+  try { const p = document.hidden ? ac.suspend() : S.sound ? ac.resume() : null; if (p && p.catch) p.catch(() => {}); } catch (e) {}
+});
+document.addEventListener("click", ensureAudio, true);
+document.addEventListener("keydown", ensureAudio, true);
+function buzz(p) { if (reduced() || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) {} }
+
+/* ── wires: each input drops into the near circuit and sends one branch across to the far one ── */
+const NS = "http://www.w3.org/2000/svg", svg = $("#wires"), box = $("#box");
+const el = (n, cls) => { const e = document.createElementNS(NS, n); if (cls) e.setAttribute("class", cls); svg.appendChild(e); return e; };
+/* a wire = the old colour below and the new colour running over it from the top */
+const mk = () => { const base = el("path"), run = el("path", "run"); run.setAttribute("pathLength", 1); return { base, run, v:0 }; };
+const W = { b:[mk(), mk()] };
+const gaps = [el("path", "gap"), el("path", "gap")];
+W.a = [mk(), mk()]; W.c = [mk()]; W.s = [mk()];
+const dots = { a:el("circle"), b:el("circle") };
+function layout() {
+  const o = box.getBoundingClientRect(), L = box.clientLeft, U = box.clientTop;
+  const at = e => { const r = e.getBoundingClientRect(); return { l:r.left - o.left - L, r:r.right - o.left - L, t:r.top - o.top - U, b:r.bottom - o.top - U, x:(r.left + r.right) / 2 - o.left - L }; };
+  const key = q => { const k = at($(q).parentNode); return { x:k.x, b:k.b }; };   // the holder does not move under the finger
+  const A = key("#inA"), B = key("#inB"), C = at($("#and")), G = at($("#seg")), oc = at($("#outC")), os = at($("#outS"));
+  const top = A.b + 3, h = C.t - top, y1 = Math.round(top + h * .32), y2 = Math.round(top + h * .70), q = 6;
+  const farL = Math.round(C.l + (C.r - C.l) * .28), farR = Math.round(G.l + (G.r - G.l) * .76);
+  const set = (w, d) => { w.base.setAttribute("d", d); w.run.setAttribute("d", d); };
+  set(W.a[0], `M${A.x} ${top}V${C.t}`);
+  set(W.a[1], `M${A.x} ${top}V${y1}H${farR - q}Q${farR} ${y1} ${farR} ${y1 + q}V${G.t}`);
+  set(W.b[0], `M${B.x} ${top}V${G.t}`);
+  set(W.b[1], `M${B.x} ${top}V${y2}H${farL + q}Q${farL} ${y2} ${farL} ${y2 + q}V${C.t}`);
+  gaps[0].setAttribute("d", `M${B.x - 6} ${y1}H${B.x + 6}`);
+  gaps[1].setAttribute("d", `M${A.x} ${y2 - 6}V${y2 + 6}`);
+  set(W.c[0], `M${C.x} ${C.b}V${oc.t}`); set(W.s[0], `M${G.x} ${G.b}V${os.t}`);
+  for (const [d, x, y] of [[dots.a, A.x, y1], [dots.b, B.x, y2]]) { d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("r", 4); }
+  $("#both").style.left = ((C.x + G.x) / 2 - at($(".outs")).l) + "px";
+}
+function wire(k, v, anim, ms) {
+  W[k].forEach(w => {
+    if (w.v === v) { if (!anim) w.base.classList.toggle("one", !!v); return; }
+    w.base.classList.toggle("one", !!w.v); w.run.classList.toggle("one", !!v); w.v = v;
+    w.run.getAnimations && w.run.getAnimations().forEach(a => a.cancel());
+    if (anim && w.run.animate) w.run.animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:ms, easing:"linear" });
+    else w.base.classList.toggle("one", !!v);
+  });
+  if (dots[k]) dots[k].classList.toggle("one", !!v);
+}
+
+/* ── painting ── */
+let timers = [], liveTimer = 0;
+function setTile(e, v, label, anim) {
+  const was = e.firstChild.textContent, now = v ? "1" : "0";
+  e.classList.toggle("one", !!v); e.firstChild.textContent = now; e.setAttribute("aria-label", label);
+  if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", v ? "true" : "false");
+  e.classList.remove("flip");
+  if (anim && was !== now) { void e.offsetWidth; e.classList.add("flip"); }
+}
+function paintIn(anim) {
+  setTile($("#inA"), S.a, `A: ${S.a}`, anim); setTile($("#inB"), S.b, `B: ${S.b}`, anim);
+  wire("a", S.a, anim, 120); wire("b", S.b, anim, 120);
+  document.querySelectorAll("#seg button").forEach(b => { const on = b.dataset.gate === S.gate; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  $("#hint").textContent = T[lang].rule[S.gate];
+}
+function paintOut(anim) {
+  const t = T[lang], v = solve(S.a, S.b);
+  setTile($("#outC"), v.c, t.carryL(v.c), anim); setTile($("#outS"), v.s, t.sumL(v.s), anim);
+  wire("c", v.c, anim, 90); wire("s", v.s, anim, 90);
+  $("#w2").classList.toggle("on", !!v.c); $("#w1").classList.toggle("on", !!v.s); $("#both").classList.toggle("on", !!(v.c && v.s));
+}
+function sentence() {
+  const t = T[lang], { a, b, gate, seen } = S, v = solve(a, b), all = seen.size === 4;
+  if (all && gate === "xor") return S.told && a && b ? t.two : t.done;   // the closing line is said once, then 1 + 1 explains itself again
+  if (!v.ok) return t.bad(a, b, v.r) + (S.swapped ? "" : "\n" + t.swap);
+  if (seen.size === 1) return t.start;
+  const rest = [0, 1, 2, 3].filter(i => !seen.has(i)), more = all ? "" : t.left(rest.length, `${rest[0] >> 1} + ${rest[0] & 1}`);
+  if (gate === "xor" && a && b) return t.two + (more && "\n" + more);
+  if (all) return gate === "or" ? t.orEnd : t.andEnd;
+  return t.ok + " " + more;
+}
+function paintLine() {
+  const t = T[lang], v = solve(S.a, S.b), now = 2 * S.a + S.b;
+  $("#q").textContent = `${S.a} + ${S.b} = `;
+  const r = $("#r"); r.textContent = v.r; r.classList.toggle("bad", !v.ok);
+  $("#sum").textContent = sentence();
+  [...$("#strip").children].forEach((li, i) => {
+    const a = i >> 1, b = i & 1, c = solve(a, b), seen = S.seen.has(i);
+    li.className = (seen ? "seen" : "") + (seen && !c.ok ? " bad" : "") + (i === now ? " now" : "");
+    li.innerHTML = seen
+      ? `<span aria-hidden="true">${a}+${b}=${c.ok ? c.r : `<s>${c.r}</s>`}</span><span class="sr">${a} + ${b} = ${c.r}, ${c.ok ? t.right : t.wrong}</span>`
+      : `<span aria-hidden="true">${a}+${b}</span><span class="sr">${a} + ${b}, ${t.notYet}</span>`;
+  });
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { $("#live").textContent = (v.ok ? `${S.a} + ${S.b} = ${v.r}. ` : "") + sentence(); }, 250);
+}
+function snap() { timers.forEach(clearTimeout); timers = []; paintIn(false); paintOut(false); paintLine(); }
+function celebrate() {
+  if (S.done || S.seen.size < 4 || S.gate !== "xor") return;
+  S.done = true; fanfare(); buzz([10, 40, 10, 40, 30]);
+  if (reduced()) return;
+  box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+}
+/* one change: finish the old picture at once, then let the new signal run down */
+function change(fn) {
+  snap(); S.told = S.done; fn(); S.seen.add(2 * S.a + S.b);
+  if (reduced()) { snap(); celebrate(); return; }
+  paintIn(true);
+  timers.push(setTimeout(() => paintOut(true), OUT_MS), setTimeout(() => { paintLine(); celebrate(); }, LINE_MS));
+}
+
+/* ── actions ── */
+function flip(k) { change(() => { S[k] ^= 1; }); click(k === "a" ? 0 : 1, S[k]); buzz(8); }
+function plug(g) { if (g === S.gate) return; change(() => { S.gate = g; S.swapped = true; }); blip(); buzz(8); }
+function reset() {
+  change(() => { S.a = S.b = 0; S.gate = "or"; S.seen.clear(); S.swapped = S.done = S.told = false; });
+  box.classList.remove("pulse"); blip(); buzz(8);
+}
+function toggleSound() {
+  S.sound = !S.sound; $("#sound").setAttribute("aria-pressed", S.sound);
+  try { localStorage.setItem("cx-snd", S.sound ? "1" : "0"); } catch (e) {}
+  if (S.sound && ensureAudio()) click(0, 1);
+}
+function texts() {
+  const t = T[lang];
+  document.documentElement.lang = lang; document.title = t.title;
+  $('meta[name="description"]').setAttribute("content", t.desc);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $(".lang").setAttribute("aria-label", t.lang);
+  $("#eyebrow").textContent = t.eyebrow; $("#andT").textContent = t.gate.and; $("#andR").textContent = t.both;
+  $("#capC").textContent = t.carry; $("#capS").textContent = t.sumDigit;
+  $("#seg").setAttribute("aria-label", t.seg); $("#strip").setAttribute("aria-label", t.strip);
+  document.querySelectorAll("#seg button").forEach(b => { b.textContent = t.gate[b.dataset.gate]; });
+  $("#reset").textContent = t.reset; $("#soundT").textContent = t.sound; $("#back").textContent = t.back;
+  $("#back").href = $("#brand").href = "index.html?lang=" + lang;
+  snap();
+}
+function setLang(L) {
+  if (L === lang) return;
+  lang = L;
+  try { localStorage.setItem("cx-lang", L); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set("lang", L); history.replaceState(null, "", u); } catch (e) {}
+  texts(); celebrate();
+}
+
+/* ── wiring ── */
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$("#inA").onclick = () => flip("a");
+$("#inB").onclick = () => flip("b");
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => plug(b.dataset.gate));
+$("#reset").onclick = reset;
+$("#sound").onclick = toggleSound;
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key, inSeg = e.target.closest && e.target.closest("#seg");
+  if (/^Arrow(Left|Right|Up|Down)$/.test(k) && (inSeg || (e.target === document.body && /Left|Right/.test(k)))) {
+    e.preventDefault();
+    plug(ORDER[(ORDER.indexOf(S.gate) + (/Right|Down/.test(k) ? 1 : 2)) % 3]);
+    if (inSeg) $(`#seg [data-gate="${S.gate}"]`).focus();
+  }
+  else if (e.code === "KeyA") flip("a");
+  else if (e.code === "KeyB") flip("b");
+  else if (/^[123]$/.test(k)) plug(ORDER[k - 1]);
+  else if (k === "0" || e.code === "KeyR") reset();
+  else if (e.code === "KeyS") toggleSound();
+});
+
+$("#sound").setAttribute("aria-pressed", S.sound); if (!audioOk) $("#sound").hidden = true;
+texts(); layout();
+if (window.ResizeObserver) new ResizeObserver(layout).observe(box); else addEventListener("resize", layout);
+})();
+</script>
+</body>
+</html>

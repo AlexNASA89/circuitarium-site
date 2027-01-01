@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Column by column — Circuitarium</title>
+<meta name="description" content="Add two binary numbers by hand, one column at a time, and pass the carry to the left. Then let a chain of adders do the same. A small tool from Circuitarium, the 3D video course on how a chip works.">
+<meta property="og:title" content="Column by column — Circuitarium">
+<meta property="og:description" content="Add 7 and 6 one column at a time, then let the chain do it.">
+<meta name="theme-color" content="#0b0e15">
+<link rel="icon" type="image/png" href="brand/icon_64.png">
+<style>
+  :root {
+    --bg:#0b0e15; --panel:#121724; --panel2:#19202f; --line:#222a3b; --line2:#313b52;
+    --ink:#eef1f6; --dim:#99a3b5; --mute:#5f6a80;
+    --red:#ff5d52; --blue:#4a7dff;
+    --bar:56px; --r:16px;
+    --gap:4px; --pad:8px; --side:44px; --cell:clamp(52px,9.4vh,72px);
+    --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.5 var(--font); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; text-decoration:none; }
+  button { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; border-radius:6px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+  .eyebrow { font-size:12px; line-height:1.5; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ── top bar (same as index.html) ── */
+  .bar { position:sticky; top:0; z-index:30; background:rgba(11,14,21,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .bar .wrap { display:flex; align-items:center; gap:10px; height:var(--bar); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
+  .brand img { width:28px; height:auto; display:block; }
+  .lang { margin-left:auto; display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
+  .lang button { min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
+  .lang button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+
+  /* ── stage ── */
+  .stage { min-height:calc(100vh - var(--bar) - 1px); min-height:calc(100dvh - var(--bar) - 1px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+           gap:clamp(6px,1.3vh,14px); padding:10px 12px 8px; touch-action:manipulation; }
+  .col { width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; gap:inherit; }
+  .stage .eyebrow { text-align:center; }
+
+  /* ── the sum on paper: five digit columns and the decimal value of each row ── */
+  .box { position:relative; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 var(--pad) 6px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  .row, .lane, .pv { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) var(--side); gap:var(--gap); position:relative; }
+  .row { height:var(--cell); }
+  .row + .row { margin-top:var(--gap); }
+  .lane { height:30px; align-items:center; justify-items:center; }
+  .tile { position:relative; display:grid; place-items:center; width:100%; height:100%; border-radius:8px; background:var(--bg); border:1.5px solid var(--line2); color:var(--blue);
+          font-weight:800; line-height:1; font-size:calc(var(--cell)*.56); cursor:pointer; user-select:none; -webkit-user-select:none; overflow:hidden;
+          box-shadow:inset 0 -8px 16px rgba(0,0,0,.4); transition:border-color .15s, box-shadow .15s, transform .1s; touch-action:manipulation; }
+  .tile::after { content:""; position:absolute; left:0; right:0; top:50%; height:2px; margin-top:-1px; background:rgba(0,0,0,.6); pointer-events:none; }
+  .tile.one { color:var(--red); border-color:var(--red); box-shadow:inset 0 0 16px rgba(255,93,82,.28), inset 0 -8px 16px rgba(0,0,0,.35); }
+  .tile span { display:block; transition:opacity .15s; }
+  .tile.flip span { animation:flip .22s ease-out; }
+  button.tile:active { transform:scale(.96); }
+  @media (hover:hover) { button.tile:not(.one):hover { border-color:#4a5672; } }
+  @keyframes flip { 0% { transform:scaleY(.1); opacity:.2; } 100% { transform:none; } }
+  .tile.lit { animation:lit .3s ease-out; }
+  @keyframes lit { 0%,45% { filter:brightness(1.5); } 100% { filter:none; } }
+
+  /* answer cells: empty, written, or "no longer true" */
+  .tile.empty { border:1.5px dashed #465271; box-shadow:none; color:var(--dim); }
+  .tile.empty::after, .tile.pale::after { display:none; }
+  .tile.empty span { font-size:24px; font-weight:700; }
+  .tile.pale { border-style:dashed; border-color:var(--dim); box-shadow:none; }
+  .tile.pale span { opacity:.5; }
+  .fifth { cursor:default; }
+  .fifth.empty { border-color:var(--line2); }
+  .tile.ask { animation:ask .7s ease-out; }
+  @keyframes ask { 0% { box-shadow:0 0 0 0 rgba(238,241,246,.55); } 100% { box-shadow:0 0 0 12px rgba(238,241,246,0); } }
+  .tile.cue { animation:cue 1.6s ease-in-out infinite; }
+  @keyframes cue { 0%,100% { border-color:var(--line2); } 50% { border-color:var(--ink); } }
+
+  .plus { place-self:center; color:var(--dim); font-size:24px; font-weight:800; line-height:1; }
+  .val { place-self:center end; padding-right:4px; color:var(--dim); font-size:20px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  .val.ok { color:var(--ink); }
+  .rule { height:2px; margin:5px calc(var(--side) + var(--gap)) 5px 0; background:#465271; border-radius:1px; position:relative; }
+  .pv { margin-top:4px; height:20px; text-align:center; color:var(--dim); font-size:13px; line-height:20px; font-weight:700; }
+  .pv .on { color:var(--ink); }
+
+  /* the carry: a dot while it runs, a small 1 when it has arrived */
+  .cb { width:22px; height:22px; border-radius:6px; display:grid; place-items:center; background:var(--red); color:#14080a; font-size:14px; font-weight:800; line-height:1; opacity:0; transition:opacity .13s; }
+  .cb.in { opacity:1; }
+  .cb.in.pale { opacity:.5; }
+  .cb.land { animation:land .18s ease-out; }
+  @keyframes land { 0% { transform:scale(.45); } 60% { transform:scale(1.14); } 100% { transform:none; } }
+  .cb.lit { animation:lit .3s ease-out; }
+  .dot { position:absolute; top:0; left:0; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--red); box-shadow:0 0 12px rgba(255,93,82,.9); opacity:0; pointer-events:none; z-index:3; }
+  .band { position:absolute; top:4px; bottom:4px; left:0; border-radius:10px; background:var(--panel2); opacity:0; pointer-events:none; }
+  .band.go { animation:band .42s ease-out; }
+  @keyframes band { 0%,45% { opacity:1; } 100% { opacity:0; } }
+  .box.pulse { animation:pulse .7s ease-out; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(238,241,246,.5); } 100% { box-shadow:0 0 0 18px rgba(238,241,246,0); } }
+
+  .dec { font-size:44px; font-weight:800; line-height:48px; letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dec i { font-style:normal; display:inline-block; min-width:1.2ch; text-align:left; }
+  .dec i.q { color:var(--mute); }
+  /* three lines are kept free, so nothing under the finger moves when the words change */
+  .sum { color:var(--dim); font-size:15px; line-height:21px; font-weight:600; text-align:center; height:63px; width:100%; text-wrap:balance; }
+  .sum p + p, .sum.start { color:var(--ink); }
+  .sum b { font-weight:800; }
+  .sum .r { color:var(--red); } .sum .b { color:var(--blue); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line2);
+         background:var(--panel); font-weight:700; font-size:15px; cursor:pointer; white-space:nowrap; transition:border-color .2s, background .2s, transform .1s; }
+  .btn:hover { border-color:#4a5672; }
+  .btn:active { transform:scale(.97); }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+  .tog i { position:relative; width:26px; height:14px; border-radius:7px; background:var(--line2); flex:none; transition:background .15s; }
+  .tog i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--dim); transition:transform .15s, background .15s; }
+  .tog[aria-pressed="true"] { border-color:#55607a; }
+  .tog[aria-pressed="true"] i { background:rgba(255,93,82,.35); }
+  .tog[aria-pressed="true"] i::after { transform:translateX(12px); background:var(--red); }
+  .btn.ask { animation:nudge 1s ease-out 2; }
+  @keyframes nudge { 0% { box-shadow:0 0 0 0 rgba(238,241,246,.5); } 100% { box-shadow:0 0 0 6px rgba(238,241,246,0); } }
+  .hint { color:var(--dim); font-size:13px; line-height:20px; text-align:center; min-height:20px; }
+  .back { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--dim); font-size:14px; font-weight:600; }
+  .back:hover { color:var(--ink); }
+
+  @media (max-width:400px) { .sum { font-size:14px; } .ctl { gap:6px; } .ctl .btn { padding:0 13px; } .hint { font-size:12.5px; } }
+  @media (min-width:900px) {
+    .wrap { padding:0 28px; }
+    :root { --bar:64px; --gap:8px; --pad:14px; --side:60px; --cell:clamp(56px,10vh,92px); }
+    .brand { font-size:16px; }
+    .lane { height:36px; }
+    .cb { width:26px; height:26px; font-size:16px; }
+    .val { font-size:26px; }
+    .pv { font-size:15px; }
+    .dec { font-size:56px; line-height:60px; }
+    .sum { font-size:16px; line-height:22px; height:66px; }
+    .plus { font-size:30px; }
+  }
+  @media (min-width:900px) and (max-height:700px) { :root { --cell:52px; } }
+  /* phone on its side: the sum left, the words and the buttons right */
+  @media (orientation:landscape) and (max-height:500px) {
+    :root { --gap:4px; --pad:8px; --side:36px; --cell:clamp(46px,14.5vh,60px); }
+    .lane { height:26px; } .cb { width:20px; height:20px; font-size:13px; } .val { font-size:20px; } .pv { font-size:13px; }
+    .col { display:grid; max-width:760px; grid-template-columns:316px minmax(0,1fr); grid-template-rows:1fr repeat(4,auto) 1fr; gap:5px 14px; justify-items:center; }
+    .col > * { grid-column:2; }
+    .col > .box { grid-area:1/1/7/2; align-self:center; }
+    .stage .eyebrow { align-self:end; letter-spacing:.1em; }
+    .dec { font-size:40px; line-height:44px; }
+    .sum { font-size:13.5px; line-height:20px; height:60px; }
+    .ctl { gap:6px; flex-wrap:nowrap; } .ctl .btn { padding:0 11px; font-size:14px; gap:6px; }
+    .hint { font-size:12.5px; line-height:18px; min-height:36px; display:grid; place-items:center; text-wrap:balance; }
+    .back { align-self:start; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .tile, .tile span, .tile.flip span, .box.pulse, .cb, .band.go, .btn, .btn.ask { animation:none !important; transition:none !important; }
+    .tog i, .tog i::after { transition:none; }
+    .tile.cue { border-color:var(--dim); }
+    .dot, .band { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" id="brand" href="index.html"><img src="brand/icon_64.png" alt="" width="28" height="23"><span>CIRCUITARIUM</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+  </div>
+</div></header>
+
+<main class="stage" id="stage">
+  <div class="col">
+    <h1 class="eyebrow" id="eyebrow">Add one column at a time</h1>
+    <div class="box" id="box">
+      <div class="band" id="band" aria-hidden="true"></div>
+      <div class="lane" id="lane" aria-hidden="true"></div>
+      <div class="row" id="rowA"></div>
+      <div class="row" id="rowB"></div>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="row" id="rowS"></div>
+      <div class="pv" id="pv" aria-hidden="true"></div>
+      <span class="dot" id="dot" aria-hidden="true"></span>
+    </div>
+    <div aria-hidden="true" class="dec" id="dec"></div>
+    <div aria-hidden="true" class="sum" id="sum"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+    <div class="ctl">
+      <button class="btn tog" type="button" id="chain" aria-pressed="false"><span id="chainT">Chain</span><i aria-hidden="true"></i></button>
+      <button class="btn" type="button" id="reset">Reset</button>
+      <button class="btn tog" type="button" id="sound" aria-pressed="true"><span id="soundT">Sound</span><i aria-hidden="true"></i></button>
+    </div>
+    <p class="hint" id="hint"></p>
+    <a class="back" id="back" href="index.html">← Watch the course</a>
+  </div>
+</main>
+
+<script>
+/* Circuitarium, column by column. One file, no network. The two numbers live in localStorage "cx-cols", the sound switch in "cx-snd"; every visit starts by hand, with the chain off. */
+(() => {
+/* <core> the arithmetic, free of the page, so a test can take it out and run every state */
+const Core = {
+  /* column i has weight 1 << i; w = written, s = digit, o = carry sent to the left, seen = the inputs it was added from */
+  fresh: (A, B) => ({ a:[0,1,2,3].map(i => A >> i & 1), b:[0,1,2,3].map(i => B >> i & 1), w:[0,0,0,0], s:[0,0,0,0], o:[0,0,0,0], seen:[-1,-1,-1,-1] }),
+  num: d => d[0] + 2 * d[1] + 4 * d[2] + 8 * d[3],
+  cin: (q, i) => i > 0 && q.w[i - 1] ? q.o[i - 1] : 0,
+  inputs: (q, i) => q.a[i] + 2 * q.b[i] + 4 * Core.cin(q, i),
+  isTrue: (q, i) => !!q.w[i] && q.seen[i] === Core.inputs(q, i),
+  allTrue: q => [0,1,2,3].every(i => Core.isTrue(q, i)),
+  stale: q => [0,1,2,3].findIndex(i => !Core.isTrue(q, i)),
+  add(q, i) {
+    const t = q.a[i] + q.b[i] + Core.cin(q, i);
+    q.seen[i] = Core.inputs(q, i); q.s[i] = t % 2; q.o[i] = t >> 1; q.w[i] = 1;
+    return t;
+  },
+  flip(q, r, i) { q[r][i] ^= 1; },
+  answer: q => Core.num(q.s) + 16 * q.o[3]
+};
+/* </core> */
+
+const d1 = '<b class="r">1</b>', d0 = '<b class="b">0</b>';
+const T = {
+  en: {
+    title:"Column by column — Circuitarium",
+    desc:"Add two binary numbers by hand, one column at a time, and pass the carry to the left. Then let a chain of adders do the same. A small tool from Circuitarium, the 3D video course on how a chip works.",
+    eyebrow:"Add one column at a time", chain:"Chain", reset:"Reset", sound:"Sound", back:"← Watch the course", lang:"Language",
+    add:[`No ones here. Write ${d0}, no carry.`, `A single ${d1} here. Write ${d1}, no carry.`, `1 + 1 = 2, in binary ${d1}${d0}. Write ${d0}, carry ${d1}.`, `1 + 1 + 1 = 3, in binary ${d1}${d1}. Write ${d1}, carry ${d1}.`],
+    top:[0, 0, `1 + 1 = 2, in binary ${d1}${d0}.<br>Write ${d0}, and the carry becomes the fifth digit.`, `1 + 1 + 1 = 3, in binary ${d1}${d1}.<br>Write ${d1}, and the carry becomes the fifth digit.`],
+    got:"The next column got a carry. Add it again.", lost:"The next column lost its carry. Add it again.",
+    chg:"A digit changed. Add this column again.", run:"The chain is adding, right to left.", ran:"Each column has its own adder. The chain did it, right to left.", zeros:"all zeros = 0",
+    h0:"Tap the empty cell under a column", h1:"Add the column, write a digit, pass the carry left", h2:"Flip any digit above, or switch on the chain", h2a:"Flip the last digit of the 6 and add again", at:v => `Column ${v}: `, h3:"Now flip the digits. The carry runs by itself.",
+    num:["First number", "Second number"], tile:(n, v, d) => `${n}, weight ${v}: ${d}`,
+    cell:(v, d, pale) => `Column ${v}: ${d === null ? "empty" : d + (pale ? ", add again" : "")}`, fifth:d => `Fifth digit: ${d === null ? "empty" : d}`
+  },
+  ru: {
+    title:"Столбик за столбиком — Circuitarium",
+    desc:"Сложи два двоичных числа сам, по одному столбику, и передай перенос влево. Потом то же сделает цепочка сумматоров. Маленький инструмент от Circuitarium, 3D-видеокурса о том, как работает чип.",
+    eyebrow:"Складывай по одному столбику", chain:"Цепочка", reset:"Сброс", sound:"Звук", back:"← Смотреть курс", lang:"Язык",
+    add:[`Единиц здесь нет. Пишем ${d0}, переноса нет.`, `Здесь одна единица. Пишем ${d1}, переноса нет.`, `1 + 1 = 2, в двоичной записи ${d1}${d0}. Пишем ${d0}, перенос ${d1}.`, `1 + 1 + 1 = 3, в двоичной записи ${d1}${d1}. Пишем ${d1}, перенос ${d1}.`],
+    top:[0, 0, `1 + 1 = 2, в двоичной записи ${d1}${d0}.<br>Пишем ${d0}, а перенос стал пятой цифрой.`, `1 + 1 + 1 = 3, в двоичной записи ${d1}${d1}.<br>Пишем ${d1}, а перенос стал пятой цифрой.`],
+    got:"К соседу пришёл перенос. Сложи там ещё раз.", lost:"У соседа перенос пропал. Сложи там ещё раз.",
+    chg:"Цифра поменялась. Сложи этот столбик заново.", run:"Цепочка складывает, справа налево.", ran:"У каждого столбика свой сумматор. Цепочка сложила сама, справа налево.", zeros:"все нули = 0",
+    h0:"Нажми на пустую клетку под столбиком", h1:"Сложи столбик, запиши цифру, перенос отдай влево", h2:"Поменяй любую цифру сверху или включи цепочку", h2a:"Поменяй у шестёрки правую цифру и сложи ещё раз", at:v => `Столбик ${v}: `, h3:"Теперь меняй цифры. Перенос побежит сам.",
+    num:["Первое число", "Второе число"], tile:(n, v, d) => `${n}, вес ${v}: ${d}`,
+    cell:(v, d, pale) => `Столбик ${v}: ${d === null ? "пусто" : d + (pale ? ", сложи заново" : "")}`, fifth:d => `Пятая цифра: ${d === null ? "пусто" : d}`
+  }
+};
+const $ = s => document.querySelector(s);
+const STEP_MS = 280, FLY_MS = 230, HAND_MS = 320;   // a hand-made carry flies a little slower, so the eye can go with it
+const NOTES = [261.63, 293.66, 329.63, 392.00];
+const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function pickLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "ru" || q === "en") return q;
+  try { const s = localStorage.getItem("cx-lang"); if (s === "ru" || s === "en") return s; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ru") ? "ru" : "en";
+}
+
+/* ── state ── */
+const S = { chain:false, sound:true };
+let q = Core.fresh(7, 6), vol = .6;
+try {
+  const old = JSON.parse(localStorage.getItem("cx-bin") || "{}"), snd = localStorage.getItem("cx-snd");
+  S.sound = snd === null ? old.sound !== false : snd === "1";
+  if (Number.isFinite(old.vol) && old.vol >= 0 && old.vol <= 100) vol = old.vol / 100;
+} catch (e) {}
+try {
+  const s = JSON.parse(localStorage.getItem("cx-cols") || "{}"), ok = n => Number.isInteger(n) && n >= 0 && n <= 15;
+  if (ok(s.a) && ok(s.b)) q = Core.fresh(s.a, s.b);
+} catch (e) {}
+const save = () => { try { localStorage.setItem("cx-cols", JSON.stringify({ a:Core.num(q.a), b:Core.num(q.b) })); } catch (e) {} };
+let lang = pickLang();
+
+/* ── audio (WebAudio only, same voice as the binary counter) ── */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null, sfx, audioOk = !!AC;
+function ensureAudio() {
+  if (!audioOk || !S.sound) return;
+  try {
+    if (!ac) {
+      ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+      sfx = ac.createGain(); sfx.gain.value = vol; sfx.connect(comp);
+    }
+    if (ac.state !== "running" && ac.state !== "closed" && !document.hidden) { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) { audioOk = false; $("#sound").hidden = true; }
+}
+function tone(freq, delay, dur, peak) {
+  if (!S.sound || !ac) return;
+  try {
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sfx); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+const click = (i, peak, delay) => tone(NOTES[i] * 2, delay || 0, 0.09, peak);
+const fanfare = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => tone(f, 0.06 + k * 0.09, 0.16, 0.16));
+document.addEventListener("click", ensureAudio, true);
+document.addEventListener("keydown", ensureAudio, true);
+document.addEventListener("visibilitychange", () => {
+  if (!ac) return;
+  try { const p = document.hidden ? ac.suspend() : ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+});
+function buzz(p) { if (reduced() || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) {} }
+
+/* ── build ── */
+const box = $("#box"), dot = $("#dot"), band = $("#band");
+const tiles = { a:[], b:[] }, cells = [], badges = [], pvs = [], vals = {};
+function make(tag, cls, parent, text) {
+  const e = document.createElement(tag); e.className = cls; if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+function build() {
+  const col = (e, i) => { e.style.gridColumn = 5 - i; return e; };   // i = 0 is the rightmost column, i = 4 weighs 16
+  for (let i = 4; i >= 1; i--) badges[i] = col(make("span", "cb", $("#lane"), "1"), i);
+  for (const [r, row] of [["a", $("#rowA")], ["b", $("#rowB")]]) {
+    if (r === "b") col(make("span", "plus", row, "+"), 4).setAttribute("aria-hidden", "true");
+    for (let i = 3; i >= 0; i--) {
+      const b = tiles[r][i] = col(make("button", "tile", row), i);
+      b.type = "button"; b.dataset.r = r; b.dataset.i = i; b.innerHTML = "<span></span>";
+    }
+    vals[r] = make("span", "val", row); vals[r].style.gridColumn = 6;
+  }
+  for (let i = 4; i >= 0; i--) {
+    const e = cells[i] = col(make(i === 4 ? "div" : "button", i === 4 ? "tile fifth empty" : "tile empty", $("#rowS")), i);
+    if (i === 4) e.setAttribute("role", "img"); else { e.type = "button"; e.dataset.add = i; }
+    e.innerHTML = "<span></span>";
+    pvs[i] = make("div", "", $("#pv"), 1 << i);
+  }
+  vals.s = make("span", "val", $("#rowS")); vals.s.style.gridColumn = 6;
+}
+function replay(e, cls) { if (reduced()) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
+document.addEventListener("animationend", e => { if (!e.pseudoElement) ["flip", "lit", "ask", "land", "go", "pulse"].forEach(c => { if (e.animationName === c || (c === "go" && e.animationName === "band") || (c === "ask" && e.animationName === "nudge")) (c === "flip" ? e.target.parentNode : e.target).classList.remove(c); }); });
+
+/* ── drawing. "hold" is the column whose new carry is still on its way: it keeps its old look until the dot lands ── */
+let hold = -1, cue = true, line = null, line2 = null, liveTimer = 0;
+const settled = () => hold < 0 && Core.allTrue(q);
+function paint() {
+  const t = T[lang], done = settled();
+  for (const [n, r] of ["a", "b"].entries()) {
+    for (let i = 0; i < 4; i++) {
+      const b = tiles[r][i], v = q[r][i];
+      b.classList.toggle("one", !!v); b.firstChild.textContent = v;
+      b.setAttribute("aria-pressed", v ? "true" : "false"); b.setAttribute("aria-label", t.tile(t.num[n], 1 << i, v));
+    }
+    vals[r].textContent = Core.num(q[r]);
+  }
+  for (let k = 1; k <= 4; k++) {          // the carry that column k-1 sent to column k
+    if (k === hold || k - 1 === hold) continue;
+    const sent = q.w[k - 1] && q.o[k - 1], ok = Core.isTrue(q, k - 1);
+    if (k < 4) { badges[k].classList.toggle("in", !!sent); badges[k].classList.toggle("pale", !!sent && !ok); }
+    else cell(4, q.w[3] ? q.o[3] : null, q.w[3] && !ok);
+  }
+  for (let i = 0; i < 4; i++) {
+    if (i === hold) continue;
+    cell(i, q.w[i] ? q.s[i] : null, q.w[i] && !Core.isTrue(q, i));
+  }
+  const first = cue && !q.w.some(Boolean);
+  cells[0].classList.toggle("cue", first);
+  vals.s.textContent = done ? Core.answer(q) : "?"; vals.s.classList.toggle("ok", done);
+  $("#dec").innerHTML = `${Core.num(q.a)} + ${Core.num(q.b)} = ` + (done ? `<i>${Core.answer(q)}</i>` : '<i class="q">?</i>');
+  words();
+}
+function cell(i, v, pale) {
+  const e = cells[i], t = T[lang], was = e.classList.contains("pale");
+  e.classList.toggle("empty", v === null); e.classList.toggle("one", v === 1); e.classList.toggle("pale", !!pale);
+  e.firstChild.textContent = v === null ? (i === 4 ? "" : "?") : v;
+  e.setAttribute("aria-label", i === 4 ? t.fifth(v) : t.cell(1 << i, v, pale));
+  pvs[i].classList.toggle("on", v === 1 && !pale);
+  if (pale && !was && i < 4) replay(e, "ask");
+}
+function words() {
+  const t = T[lang], done = settled();
+  const say = l => {
+    if (!l) return "";
+    if (l.k === "add") return (l.i === 3 && l.t > 1 ? t.top : t.add)[l.t];
+    if (l.k === "sum") {
+      const n = Core.answer(q), p = [16, 8, 4, 2, 1].filter(v => n & v);
+      return p.length ? p.map(v => `<b class="r">${v}</b>`).join(" + ") + ` = ${n}` : t.zeros;
+    }
+    return t[l.k];
+  };
+  const start = !S.chain && !q.w.some(Boolean);
+  const html = [line || (start ? { k:"h0" } : null), line2].map(say).filter(Boolean).map(x => `<p>${x}</p>`).join("");
+  $("#sum").classList.toggle("start", start);
+  if ($("#sum").innerHTML !== html) $("#sum").innerHTML = html;
+  $("#hint").textContent = S.chain ? t.h3 : done ? (Core.num(q.a) === 7 && Core.num(q.b) === 6 ? t.h2a : t.h2) : start ? "" : t.h1;
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { $("#live").textContent = (line && line.k === "add" ? t.at(1 << line.i) : "") + [...$("#sum").children].map(p => p.textContent).join(" "); }, 250);
+}
+function texts() {
+  const t = T[lang];
+  document.documentElement.lang = lang; document.title = t.title;
+  document.querySelector('meta[name="description"]').setAttribute("content", t.desc);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $(".lang").setAttribute("aria-label", t.lang);
+  $("#eyebrow").textContent = t.eyebrow; $("#reset").textContent = t.reset;
+  $("#chainT").textContent = t.chain; $("#soundT").textContent = t.sound;
+  $("#back").textContent = t.back;
+  const home = "index.html?lang=" + lang;
+  $("#back").href = home; $("#brand").href = home;
+  paint();
+}
+function controls() {
+  $("#chain").setAttribute("aria-pressed", S.chain); $("#sound").setAttribute("aria-pressed", S.sound);
+  if (!audioOk) $("#sound").hidden = true;
+}
+
+/* ── adding one column ── */
+let flyTimer = 0, chainTimer = 0, onLand = null, lastParty = -1e9, chainParty = false, toldChain = false;
+function land() {
+  if (!onLand) return;
+  clearTimeout(flyTimer); const f = onLand; onLand = null;
+  dot.getAnimations && dot.getAnimations().forEach(a => a.cancel());
+  hold = -1; f();
+}
+function add(i, byChain, delay) {
+  land();
+  cue = false;
+  const was = { o:Core.cin(q, i + 1), ok:Core.isTrue(q, i) }, next = i + 1;
+  if (next === 4) was.o = q.w[3] ? q.o[3] : 0;
+  [tiles.a[i], tiles.b[i], badges[i]].forEach((e, k) => { if (e && [q.a[i], q.b[i], Core.cin(q, i)][k]) replay(e, "lit"); });
+  const t = Core.add(q, i), out = q.o[i], changed = out !== was.o, asks = !byChain && changed && next < 4 && q.w[next];
+  const flies = out && !(was.o && was.ok) && !reduced();
+  line = byChain ? { k:"run" } : { k:"add", t, i }; line2 = null;
+  if (asks && !out) line2 = { k:"lost" };
+  column(i); replay(cells[i], "flip"); click(i, 0.18, delay);
+  if (!byChain) buzz(8);
+  const arrive = () => {
+    if (asks && out) line2 = { k:"got" };
+    if (Core.allTrue(q)) finish(byChain);
+    paint();
+  };
+  if (!flies) { arrive(); return; }
+  hold = next; onLand = () => { arrive(); if (next < 4) replay(badges[next], "land"); else replay(cells[4], "flip"); };
+  const ms = byChain ? FLY_MS : HAND_MS;
+  paint(); fly(i, ms);
+  flyTimer = setTimeout(land, ms);
+}
+/* the carry leaves the digit, rises between the columns and settles over the neighbour on the left */
+function fly(i, ms) {
+  if (!dot.animate) return;
+  const o = box.getBoundingClientRect(), at = (e, fy) => { const r = e.getBoundingClientRect(); return [r.left - o.left - 1 + r.width / 2, r.top - o.top - 1 + r.height * fy]; };
+  const [x0, y0] = at(cells[i], .5), [x1, y1] = i < 3 ? at(badges[i + 1], .5) : at(cells[4], .5);
+  const p = (x, y) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, mid = (x0 + x1) / 2;
+  const frames = i < 3
+    ? [{ transform:p(x0, y0), opacity:1 }, { transform:p(mid, y0 - (y0 - y1) * .22), opacity:1, offset:.24 }, { transform:p(mid, y0 - (y0 - y1) * .86), opacity:1, offset:.78 }, { transform:p(x1, y1), opacity:1 }]
+    : [{ transform:p(x0, y0), opacity:1 }, { transform:p(mid, y0 - 26), opacity:1, offset:.5 }, { transform:p(x1, y1), opacity:1 }];
+  dot.animate(frames, { duration:ms, easing:"cubic-bezier(.35,.05,.35,1)", fill:"forwards" });
+}
+function column(i) {
+  const e = cells[i], g = 3;
+  band.style.left = e.offsetLeft - g + e.parentNode.offsetLeft + "px"; band.style.width = e.offsetWidth + 2 * g + "px";
+  replay(band, "go");
+}
+function finish(byChain, silent) {
+  if (byChain) line = { k:"ran" };
+  line2 = { k:"sum" };
+  if (silent) return;
+  const now = performance.now();
+  if (byChain ? chainParty : now - lastParty < 3000) return;    // with the chain on, only its first answer is greeted
+  lastParty = now; chainParty = byChain;
+  fanfare(); buzz([10, 40, 10]); replay(box, "pulse");
+  if (!byChain && !toldChain) { toldChain = true; replay($("#chain"), "ask"); }
+}
+
+/* ── the chain: the same taps, done by the links ── */
+function kick(ms) {
+  clearTimeout(chainTimer); chainTimer = 0;
+  if (!S.chain || Core.stale(q) < 0) return;
+  if (reduced()) { for (let i, n = 0; (i = Core.stale(q)) >= 0; n++) add(i, true, n * 0.05); return; }
+  line = { k:"run" }; line2 = null; paint();
+  chainTimer = setTimeout(tick, ms);
+}
+function tick() {
+  chainTimer = 0;
+  const i = Core.stale(q);
+  if (i < 0) return;
+  add(i, true);
+  if (Core.stale(q) >= 0) chainTimer = setTimeout(tick, STEP_MS);
+}
+/* a tap in the middle of a run: bring everything to the truth first */
+function snap() {
+  land();
+  if (!chainTimer) return;
+  clearTimeout(chainTimer); chainTimer = 0;
+  for (let i; (i = Core.stale(q)) >= 0;) Core.add(q, i);
+  finish(true, true); paint();
+}
+
+/* ── actions ── */
+function addByHand(i) { snap(); add(i, false); }
+function flip(r, i) {
+  snap();
+  Core.flip(q, r, i);
+  replay(tiles[r][i], "flip"); click(i, 0.12); buzz(8);
+  line2 = null; line = q.w[i] && !Core.isTrue(q, i) ? { k:"chg" } : null;
+  if (Core.allTrue(q)) finish(false, true);
+  paint(); save(); kick(200);
+}
+function toggleChain() {
+  land();
+  S.chain = !S.chain; chainParty = false; toldChain = true;
+  if (!S.chain) { clearTimeout(chainTimer); chainTimer = 0; if (!Core.allTrue(q)) line = line2 = null; }
+  else cue = false;
+  controls(); save(); buzz(8); paint(); kick(200);
+}
+function reset() {
+  land(); clearTimeout(chainTimer); chainTimer = 0;
+  q = Core.fresh(7, 6); S.chain = false; chainParty = false; cue = true; line = line2 = null; lastParty = -1e9;
+  tone(130.81, 0, 0.14, 0.18); buzz(8);
+  controls(); save(); paint();
+}
+function toggleSound() {
+  S.sound = !S.sound; controls();
+  try { localStorage.setItem("cx-snd", S.sound ? "1" : "0"); } catch (e) {}
+  ensureAudio(); if (S.sound) click(2, 0.14);
+}
+function setLang(L) {
+  if (L === lang) return;
+  lang = L;
+  try { localStorage.setItem("cx-lang", L); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set("lang", L); history.replaceState(null, "", u); } catch (e) {}
+  texts();
+}
+
+/* ── wiring ── */
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+box.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.add !== undefined) addByHand(+b.dataset.add); else flip(b.dataset.r, +b.dataset.i);
+});
+/* after a tap or a click the button lets go of the focus, so Space goes on to the next column */
+$("#stage").addEventListener("click", e => { const b = e.target.closest("button"); if (b && e.detail > 0) b.blur(); });
+$("#chain").onclick = toggleChain;
+$("#reset").onclick = reset;
+$("#sound").onclick = toggleSound;
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, c = e.code;
+  if (k === " " || k === "Enter") {
+    if (e.target.closest && e.target.closest("button, a")) return;
+    e.preventDefault(); if (e.repeat) return;
+    land(); const i = chainTimer ? -1 : Core.stale(q); if (i >= 0) addByHand(i);
+  }
+  else if (e.repeat) return;
+  else if (/^[1-4]$/.test(k)) addByHand(+k - 1);
+  else if (k === "0" || c === "KeyR") reset();
+  else if (c === "KeyC") toggleChain();
+  else if (c === "KeyS") toggleSound();
+});
+
+build(); controls(); texts();
+})();
+</script>
+</body>
+</html>

@@ -27,7 +27,7 @@ const T = {
     map: "Карта курса", of: (a, b) => `${a} из ${b}`,
     sMeta: (n, p) => `Серия ${n} · ${p} ${ruPl(p, "часть", "части", "частей")}`, parts: p => `${p} ${ruPl(p, "часть", "части", "частей")}`,
     q: s => `Начинается с вопроса: «${s}»`, nextParts: l => `Дальше: ${l}`, later: "Дальше в курсе",
-    tryRow: "Попробуйте: двоичный счётчик", appsH: "Попробуйте сами", appsSub: "Маленькие инструменты к сериям. Открываются одним касанием.",
+    tryRow: s => `Попробуйте: ${s}`, appsH: "Попробуйте сами", appsSub: "Маленькие инструменты к сериям. Открываются одним касанием.",
     appsNext: l => `Следующие выйдут вместе с сериями ${l}.`, and: "и", forEp: n => `К серии ${n}`,
     partOf: (k, n) => `Часть ${k} из ${n}`, seen: "просмотрено",
     coverLabel: (k, t, s) => `${k}. ${t}${s ? ". Просмотрено" : ""}`,
@@ -55,7 +55,7 @@ const T = {
     map: "Course map", of: (a, b) => `${a} of ${b}`,
     sMeta: (n, p) => `Episode ${n} · ${p} ${p === 1 ? "part" : "parts"}`, parts: p => `${p} ${p === 1 ? "part" : "parts"}`,
     q: s => `Starts with: “${s}”`, nextParts: l => `Next: ${l}`, later: "Later in the course",
-    tryRow: "Try it: binary counter", appsH: "Try it yourself", appsSub: "Small tools for the episodes. One tap to open.",
+    tryRow: s => `Try it: ${s}`, appsH: "Try it yourself", appsSub: "Small tools for the episodes. One tap to open.",
     appsNext: l => `More arrive with episodes ${l}.`, and: "and", forEp: n => `For episode ${n}`,
     partOf: (k, n) => `Part ${k} of ${n}`, seen: "watched",
     coverLabel: (k, t, s) => `${k}. ${t}${s ? ". Watched" : ""}`,
@@ -264,6 +264,12 @@ function renderTopics() {
   $("#topic-row").innerHTML = `<a href="#s0">${t.chips}</a>${links}`;
 }
 function miniKeys(cls = "mk") { return `<span class="${cls}" aria-hidden="true">${[3, 2, 1, 0].map(i => `<b data-bit="${i}">0</b>`).join("")}</span>`; }
+/* small pictures of the tools, by "art" in apps.json: bits = the live counter keys, sum = 1 + 1 over 10, cols = 7 + 6 in columns, ring = one digit in a loop */
+function appArt(art, cls) {
+  const k = s => [...s].map(c => `<b${c === "1" ? ' class="on"' : ""}>${c}</b>`).join("");
+  const p = { sum: `<i>${k("1")}<u>+</u>${k("1")}</i><i>${k("10")}</i>`, cols: `<s></s><i>${k("0111")}</i><i>${k("0110")}</i><hr><i>${k("1101")}</i>`, ring: k("1") }[art];
+  return p ? `<span class="tpic tpic-${art}" aria-hidden="true">${p}</span>` : miniKeys(cls);
+}
 function renderSeries() {
   const t = T[lang];
   const live = APPS.apps.filter(a => a.status === "live");
@@ -290,7 +296,7 @@ function renderSeries() {
         </div>
         ${first ? `<p class="s-q">${esc(t.q(first.title))}</p>` : ""}
         ${whole ? fullRow(whole) : ""}
-        ${app ? `<a class="tryrow" href="${app.href}?lang=${lang}">${miniKeys()}<span>${esc(t.tryRow)}</span>${icon("i-arrow")}</a>` : ""}
+        ${app ? `<a class="tryrow" href="${app.href}?lang=${lang}">${appArt(app.art)}<span>${esc(t.tryRow(app.title[lang].charAt(0).toLowerCase() + app.title[lang].slice(1)))}</span>${icon("i-arrow")}</a>` : ""}
       </div>
       <div class="s-main">
         <ol class="shelf">${cards}</ol>
@@ -326,7 +332,7 @@ function renderApps() {
   const live = APPS.apps.filter(a => a.status === "live");
   $("#app-list").innerHTML = live.map((a, i) => `<div class="app">
     <a class="app-row" href="${a.href}?lang=${lang}" style="--sc:${SC[a.episode]}">
-      <span class="glyph">${miniKeys("gk")}</span>
+      <span class="glyph">${appArt(a.art, "gk")}</span>
       <span class="app-tx"><span class="app-t">${esc(a.title[lang])}</span><span class="app-b">${esc(a.blurb[lang])}</span>
       <span class="app-ep"><span class="dot"></span>${t.forEp(a.episode)}</span></span>
       ${icon("i-chev")}

@@ -191,6 +191,23 @@ body[data-mode="fail"] .hero-ctr { margin-top: 32px; }
 .gk { gap: 3px; }
 .gk b { width: 14px; height: 22px; border-radius: 4px; font-size: 13px; }
 
+/* still pictures of the other tools (apps.json "art"): same keys, other shapes */
+.tpic { position: relative; flex: none; display: inline-flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; }
+.tpic i { display: flex; gap: 3px; align-items: center; font-style: normal; }
+.tpic b { width: 14px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--key); box-shadow: inset 0 -2px 0 rgba(0,0,0,.5); font-size: 13px; line-height: 1; font-weight: 520; color: #8a8a90; }
+.tpic b.on { background: #f4f4f6; color: var(--ink); box-shadow: inset 0 -2px 0 rgba(0,0,0,.16); }
+.tpic u { text-decoration: none; font-size: 13px; line-height: 1; color: #8a8a90; }
+.tpic-cols { gap: 2px; }
+.tpic-cols i { gap: 2px; }
+.tpic-cols b { width: 11px; height: 14px; border-radius: 3px; font-size: 10px; box-shadow: none; }
+.tpic-cols hr { width: 50px; height: 1px; margin: 2px 0; border: 0; background: #636366; }
+.tpic-cols s { width: 5px; height: 5px; margin: 0 0 1px -13px; border-radius: 50%; background: #ff5d52; }
+.tpic-ring { width: 48px; height: 38px; border: 2px solid #636366; border-radius: 10px; }
+.tpic-ring::before, .tpic-ring::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 2px; background: #1c1c1e; box-shadow: 0 0 0 1.5px #8a8a90; }
+.tpic-ring::before { left: -5.5px; } .tpic-ring::after { right: -5.5px; }
+.tryrow .tpic-ring { margin: 0 6px; }
+
 /* ── course map row ─────────────────────────────────── */
 .map { margin-top: 24px; }
 .map-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -229,7 +246,7 @@ body[data-mode="fail"] .hero-ctr { margin-top: 32px; }
 .tryrow { margin: 20px calc(-1 * var(--pad)) 0; padding: 0 var(--pad); min-height: 88px; display: flex; align-items: center; gap: 14px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 16%, transparent), color-mix(in srgb, var(--sc) 4%, transparent));
   font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
-.tryrow > span:not(.mk) { flex: 1; }
+.tryrow > span:not(.mk):not(.tpic) { flex: 1; }
 .tryrow svg { width: 20px; height: 20px; color: var(--white); transition: transform .2s var(--ease); }
 .tryrow:hover svg { transform: translateX(3px); }
 .s-main { margin-top: 24px; min-width: 0; }
@@ -283,6 +300,7 @@ body[data-mode="fail"] .hero-ctr { margin-top: 32px; }
 .app-list { margin-top: 32px; }
 .app-row { min-height: 104px; display: grid; grid-template-columns: 72px 1fr 20px; gap: 16px; align-items: center;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 16px; }
+.app + .app .app-row { border-top: 0; }
 .glyph { width: 72px; height: 72px; border-radius: var(--r-ctl); background: var(--raise); display: flex; align-items: center; justify-content: center; }
 .app-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .app-t { font-size: 17px; font-weight: 660; letter-spacing: -.015em; }
@@ -519,7 +537,7 @@ body[data-mode="fail"] .hero-ctr { margin-top: 32px; }
 .skip { min-height: 44px; display: inline-flex; align-items: center; }
 .rst { min-width: 44px; }
 .nav a, .foot-meta a, .foot-also a { min-width: 44px; justify-content: center; }
-.tryrow > span:not(.mk) { letter-spacing: -.01em; }
+.tryrow > span:not(.mk):not(.tpic) { letter-spacing: -.01em; }
 
 /* port 2026-12-13: the counter lives on /binary.html; the home page links to it */
 .cta .bin-link { margin-top: 16px; }

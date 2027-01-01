@@ -8,6 +8,33 @@
       "art": "bits",
       "title": { "en": "Binary counter", "ru": "Двоичный счётчик" },
       "blurb": { "en": "Four switches, one carry, up to 15.", "ru": "Четыре выключателя и перенос, до 15." }
+    },
+    {
+      "id": "adder",
+      "href": "/adder.html",
+      "episode": 5,
+      "status": "live",
+      "art": "sum",
+      "title": { "en": "One plus one", "ru": "Один плюс один" },
+      "blurb": { "en": "Three circuits to try. Only one adds 1 + 1 right.", "ru": "Из трёх схем 1 + 1 верно складывает одна." }
+    },
+    {
+      "id": "columns",
+      "href": "/columns.html",
+      "episode": 6,
+      "status": "live",
+      "art": "cols",
+      "title": { "en": "Column by column", "ru": "Столбик за столбиком" },
+      "blurb": { "en": "Add 7 and 6 one column at a time, then let the chain do it.", "ru": "Сложите 7 и 6 столбик за столбиком. Потом это сделает цепочка." }
+    },
+    {
+      "id": "memory",
+      "href": "/memory.html",
+      "episode": 7,
+      "status": "live",
+      "art": "ring",
+      "title": { "en": "One bit of memory", "ru": "Один бит памяти" },
+      "blurb": { "en": "A wire forgets when you let go. A ring of two NOT circuits remembers.", "ru": "Провод сразу забывает цифру. Кольцо из двух схем «не» её помнит." }
     }
   ],
   "next": []
