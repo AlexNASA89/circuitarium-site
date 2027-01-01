@@ -863,7 +863,8 @@
       "date": "2027-01-01",
       "youtube": "gBAqWrIKLU0",
       "instagram": "https://www.instagram.com/reel/Dhp-Qr0h3mb/",
-      "cover": "img/covers/en/7-6.jpg"
+      "cover": "img/covers/en/7-6.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/en/7-6.mp4"
      },
      "ru": {
       "title": "Наш транзистор и {телефонный}: в чём разница?",
@@ -881,7 +882,8 @@
       "title": "Как число попадает {в чип и обратно}?",
       "date": "2027-01-01",
       "instagram": "https://www.instagram.com/reel/Dhp97Xxz94D/",
-      "cover": "img/covers/ru/7-7.jpg"
+      "cover": "img/covers/ru/7-7.jpg",
+      "video": "https://alexnasa89.github.io/circuitarium-media/ru/7-7.mp4"
      }
     }
    ]
