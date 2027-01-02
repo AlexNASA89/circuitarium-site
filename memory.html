@@ -13,7 +13,7 @@
   :root {
     --bg:#0b0e15; --panel:#121724; --panel2:#19202f; --line:#222a3b; --line2:#313b52;
     --ink:#eef1f6; --dim:#99a3b5; --mute:#5f6a80;
-    --red:#ff5d52; --blue:#4a7dff;
+    --red:#ff5d52; --blue:#4a7dff; --ok:#46c98b;
     --bar:56px; --r:16px;
     --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   }
@@ -24,24 +24,45 @@
   button { font:inherit; color:inherit; }
   :focus-visible { outline:2px solid var(--blue); outline-offset:3px; border-radius:6px; }
   .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
-  .eyebrow { font-size:12px; line-height:18px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); text-align:center; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
   /* ── top bar (same as index.html) ── */
   .bar { position:sticky; top:0; z-index:30; background:rgba(11,14,21,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
   .bar .wrap { display:flex; align-items:center; gap:10px; height:var(--bar); }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
+  .brand { display:flex; align-items:center; min-height:44px; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
   .brand img { width:28px; height:auto; display:block; }
   .lang { margin-left:auto; display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
-  .lang button { min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
+  .lang button::after { content:""; position:absolute; inset:-6px 0; }   /* a 44 px target, the look stays */
+  .lang button { position:relative; min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
   .lang button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
 
   /* ── stage ── the board gives way first when the window is low, so the pads stay on screen */
-  .stage { --rest:322px; --w:min(100%, max(300px, calc((100vh - var(--bar) - var(--rest)) * 1.27)));
+  .stage { --rest:304px; --w:min(100%, max(300px, calc((100vh - var(--bar) - var(--rest)) * 1.27)));
            min-height:calc(100vh - var(--bar) - 1px); min-height:calc(100dvh - var(--bar) - 1px); display:flex; flex-direction:column; align-items:center; justify-content:center;
            padding:8px 12px; touch-action:manipulation; }
   @supports (height:100dvh) { .stage { --w:min(100%, max(300px, calc((100dvh - var(--bar) - var(--rest)) * 1.27))); } }
   .col { width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+
+  /* ── the job, in words ── */
+  .goal { text-align:center; }
+  .goal h1 { font-size:22px; line-height:27px; font-weight:800; letter-spacing:-.01em; text-wrap:balance; }
+  .goal h1 .mk { display:inline-grid; margin:-4px 0 -4px 8px; vertical-align:-2px; } .goal h1 .mk[hidden] { display:none; }
+  .goal p { font-size:16px; line-height:21px; font-weight:600; color:#c3cad8; }
+  /* ── what just happened, and the one thing to do now. The height is kept free, so nothing under the finger moves ── */
+  .say { --say:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:var(--say); max-width:480px; text-align:center; text-wrap:balance; }
+  .say .st { color:var(--dim); font-size:14.5px; line-height:19px; font-weight:600; }
+  .say .do { color:var(--ink); font-size:17px; line-height:23px; font-weight:800; }
+  .say .do:empty { display:none; }
+  .say .more { color:var(--ink); font-size:14.5px; line-height:19px; font-weight:600; } .say .more:empty { display:none; }
+  .say b { font-weight:800; } .say .r { color:var(--red); } .say .b { color:var(--blue); }
+  .mk { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; flex:none; background:var(--ok); color:var(--bg); }
+  .mk svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  /* the control to press now, and only that one */
+  .cue { animation:cue 1.5s ease-out infinite; }
+  .cue:not(:focus-visible) { outline:2px solid transparent; }
+  .cue:focus-visible { animation:none; outline:2px solid var(--blue) !important; outline-offset:3px; }
+  @keyframes cue { 0% { outline-color:rgba(238,241,246,1); outline-offset:0; } 70%,100% { outline-color:rgba(238,241,246,0); outline-offset:5px; } }
+  .btn[hidden] { display:none; }
 
   .box { position:relative; width:var(--w); background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 8px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
   .board { position:relative; width:100%; aspect-ratio:335/262; container-type:inline-size; }
@@ -55,6 +76,8 @@
   .tile span { display:block; transition:opacity .15s; }
   .tile[data-v=""] { transition:border-color .15s, box-shadow .15s; }
   .tile[data-v=""] span { opacity:0; }
+  .tile[data-v=""]::before { content:attr(data-e); position:absolute; inset:0; z-index:1; display:grid; place-items:center; color:var(--dim); font-size:13px; font-weight:700; }
+  .tile[data-v=""]::after { display:none; }
   .tile[data-v="1"] { color:var(--red); border-color:var(--red); box-shadow:inset 0 0 16px rgba(255,93,82,.28), inset 0 -8px 16px rgba(0,0,0,.35); }
   .tile[data-v="0"] { color:var(--blue); border-color:rgba(74,125,255,.75); box-shadow:inset 0 0 16px rgba(74,125,255,.2), inset 0 -8px 16px rgba(0,0,0,.35); }
   .tile.flip span { animation:flip .22s ease-out; }
@@ -103,57 +126,58 @@
   .pad span { font-size:12px; line-height:14px; font-weight:600; color:var(--dim); pointer-events:none; }
   .pad.p1 { --pc:var(--red); --pf:#3c2530; --ph:#1b1a26; } .pad.p0 { --pc:var(--blue); --pf:#1e2d54; --ph:#151c30; }
   @media (hover:hover) { .pad:hover { background:var(--ph); } }
+  .pad.cue { animation-duration:1.5s; outline-color:transparent; }
   .pad.down { background:var(--pf); box-shadow:inset 0 0 0 1.5px var(--pc); transform:scale(.98); }
   .pad:focus-visible { border-radius:16px; }
   .pad b, .pad span { transition:opacity .25s; }
   .off .pad { cursor:default; border-color:var(--line2); } .off .pad b, .off .pad span { opacity:.45; }
   .off .pad:hover { background:var(--panel); } .off .pad:active { transform:none; }
-  .ask .p1::after { content:""; position:absolute; inset:-1.5px; border-radius:16px; border:1.5px solid var(--red); animation:ask 2.6s ease-out infinite; pointer-events:none; }
-  @keyframes ask { 0%,35% { opacity:0; transform:none; } 45% { opacity:.8; } 100% { opacity:0; transform:scale(1.045,1.13); } }
-
-  .sum { color:var(--ink); font-size:15px; line-height:22px; font-weight:600; text-align:center; min-height:44px; display:grid; place-items:center; text-wrap:balance; max-width:440px; }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line2);
          background:var(--panel); font-weight:700; font-size:15px; cursor:pointer; white-space:nowrap; transition:border-color .2s, background .2s, transform .1s; }
   @media (hover:hover) { .btn:hover { border-color:#4a5672; } }
   .btn:active { transform:scale(.97); }
   .btn:focus-visible { border-radius:999px; }
   .ctl { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+  @media (max-width:400px), (max-height:500px) { .ctl { gap:6px; } .ctl .btn { padding:0 12px; } }
   .tog i { position:relative; width:26px; height:14px; border-radius:7px; background:var(--line2); flex:none; transition:background .15s; }
   .tog i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--dim); transition:transform .15s, background .15s; }
   .tog[aria-pressed="true"] { border-color:#55607a; }
   .tog[aria-pressed="true"] i { background:rgba(255,93,82,.35); }
   .tog[aria-pressed="true"] i::after { transform:translateX(12px); background:var(--red); }
-  .hint.max { color:var(--ink); font-weight:600; }
-  .hint { color:var(--dim); font-size:13px; line-height:18px; text-align:center; min-height:36px; display:grid; place-items:center; text-wrap:balance; max-width:440px; }
   .back { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--dim); font-size:14px; font-weight:600; }
   .back:hover { color:var(--ink); }
-
-  @media (max-width:400px) { .hint { font-size:12px; } }
+  .nav { display:flex; justify-content:center; align-items:center; gap:10px; }
+  .back { white-space:nowrap; }
+  .next { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; background:var(--ink); color:var(--bg); font-size:15px; font-weight:800; white-space:nowrap; transition:transform .1s; }
+  .next:active { transform:scale(.97); }
+  .next[hidden], .back[hidden] { display:none; }
   /* a low window makes the board small: its words grow against it, so they stay readable on the screen */
   @media (max-height:600px) { .gt { font-size:12.6px; } .d, .cap { font-size:14.5px; } .cap { letter-spacing:.1em; } }
   @media (min-width:900px) {
     .wrap { padding:0 28px; }
     :root { --bar:64px; }
     .brand { font-size:16px; }
-    .stage { --rest:340px; }
+    .stage { --rest:346px; }
     .col { gap:10px; }
     .box { padding:0 12px; }
     .board::before { left:-12px; right:-12px; }
     .pad { height:72px; }
-    .sum { font-size:16px; }
+    .goal h1 { font-size:28px; line-height:34px; }
+    .say { --say:72px; max-width:560px; } .say .st { font-size:16px; line-height:22px; } .say .do { font-size:19px; line-height:26px; }
   }
   @media (min-width:900px) and (min-height:740px) { .cap { font-size:9.5px; } }
   /* phone on its side: picture and pads left, words and switches right */
   @media (orientation:landscape) and (max-height:500px) {
     .stage { padding:5px 12px; --w:min(100%, max(260px, calc((100vh - var(--bar) - 94px) * 1.27))); }
-    .col { display:grid; max-width:760px; grid-template-columns:auto 1fr; grid-template-rows:repeat(6,auto); gap:6px 24px; justify-items:center; }
-    .box { grid-area:1/1/6/2; width:calc((100vh - var(--bar) - 94px) * 1.27); min-width:260px; align-self:end; }
-    .pads { grid-area:6/1; width:100%; }
-    .col > .eyebrow { grid-area:1/2; align-self:end; } .sum { grid-area:2/2; min-height:66px; } .ctl { grid-area:3/2; } .hint { grid-area:4/2; min-height:51px; font-size:12.5px; line-height:17px; } .back { grid-area:5/2/7/3; align-self:start; }
+    .col { display:grid; max-width:760px; grid-template-columns:auto 1fr; grid-template-rows:repeat(5,auto); gap:6px 24px; justify-items:center; }
+    .box { grid-area:1/1/5/2; width:calc((100vh - var(--bar) - 94px) * 1.27); min-width:260px; align-self:end; }
+    .goal { grid-area:1/2; align-self:end; } .say { grid-area:2/2; --say:82px; } .ctl { grid-area:3/2; } .nav { grid-area:4/2/6/3; align-self:start; }
+    .pads { grid-area:5/1; width:100%; }
   }
   @media (prefers-reduced-motion:reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
-    .lights, .ask .p1::after { display:none; }
+    .lights { display:none; }
+    .cue, .cue:not(:focus-visible) { outline:2px solid var(--ink); outline-offset:1px; }
   }
 </style>
 </head>
@@ -168,8 +192,9 @@
 </div></header>
 
 <main class="stage">
-  <div class="col ask" id="col">
-    <h1 class="eyebrow" id="eyebrow">Which one keeps the digit?</h1>
+  <div class="col" id="col">
+    <div class="goal"><h1><span id="goal">What keeps the digit?</span><span class="mk" id="won" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6 6.6 12 13 4.6"/></svg></span></h1></div>
+    <div class="say" id="say" aria-hidden="true"><p class="st" id="st"></p><p class="do" id="do"></p><p class="more" id="more"></p></div>
     <div class="box">
       <div class="board">
         <svg viewBox="0 0 335 262" aria-hidden="true">
@@ -225,14 +250,13 @@
       <button class="pad p1" type="button" data-d="1" aria-pressed="false"><b>1</b><span class="hw">hold</span></button>
       <button class="pad p0" type="button" data-d="0" aria-pressed="false"><b>0</b><span class="hw">hold</span></button>
     </div>
-    <div class="sum" id="sum" aria-hidden="true">Hold the one, then let go.</div>
     <div class="sr" id="live" aria-live="polite"></div>
     <div class="ctl">
-      <button class="btn tog" type="button" id="power" aria-pressed="true"><span id="powerT">Power</span><i aria-hidden="true"></i></button>
+      <button class="btn tog" type="button" id="power" aria-pressed="true" hidden><span id="powerT">Power</span><i aria-hidden="true"></i></button>
+      <button class="btn" type="button" id="reset" hidden>Start over</button>
       <button class="btn tog" type="button" id="sound" aria-pressed="true"><span id="soundT">Sound</span><i aria-hidden="true"></i></button>
     </div>
-    <p class="hint" id="hint"></p>
-    <a class="back" id="back" href="index.html">← Watch the course</a>
+    <div class="nav"><a class="back" id="back" href="index.html">← Watch the course</a><a class="next" id="next" href="index.html" hidden></a></div>
   </div>
 </main>
 
@@ -243,46 +267,35 @@ const T = {
   en: {
     title:"One bit of memory — Circuitarium",
     desc:"Hold a digit on a wire and let go: the wire forgets, a ring of two NOT circuits remembers. A small tool from Circuitarium, the 3D video course on how a chip works.",
-    name:"Which one keeps the digit?", wire:"A WIRE", ring:"A RING", not:"NOT", hold:"hold", power:"Power", sound:"Sound", back:"← Watch the course", lang:"Language",
+    goal:"What keeps the digit?", won:"The ring keeps it", wire:"A WIRE", ring:"A RING", not:"NOT", hold:"hold", empty:"empty", power:"Power", reset:"Start over", sound:"Sound", back:"← Watch the course", next:"Watch the course →", lang:"Language",
     pad:["Hold to put a zero on the wire", "Hold to put a one on the wire"],
     aWire:v => v === "" ? "Wire: empty" : `Wire: ${v}`, aRing:v => v === "" ? "Ring: no power" : `Ring: ${v}`,
-    start:"Hold the one, then let go.",
-    hold1:"While you hold, the one is on the wire and in the ring.",
-    hold0:"Now the zero is on the wire and in the ring.",
-    hold0first:"While you hold, the zero is on the wire and in the ring.",
-    left1:"You let go. The wire is empty. The ring still holds its one.",
-    left0:"The ring holds the zero the same way it held the one.",
-    left0first:"You let go. The wire is empty. The ring still holds its zero.",
-    off:"No power. The NOT circuits stop working, and the digit is gone.",
-    offPad:"Without power there is nothing to hold the digit.",
-    again:"Power is back, but the ring forgot its digit. This one came up by chance.",
-    h0:"Two NOT circuits in a ring: the output of each goes into the other",
-    hPadPower:["Try the zero. Then switch the power off.", "Try the one. Then switch the power off."],
-    hPower:"Now switch the power off.", hBack:"Switch the power back on.", hPad:["Try the zero too.", "Try the one too."],
-    hIn:"The switch on the left lets a new digit into the ring",
-    end:"A memory cell is built on rings like this and remembers one bit. The calculator's blueprint has 166 such cells."
+    /* the two lines over the picture: what happened, and the one thing to do now */
+    start:"We will send it to a wire and to a ring.",
+    held:v => `The ${v} is on the wire and in the ring.`,
+    left:v => `The wire forgot it at once. The ring still holds its ${v}.`,
+    left2:v => `Now the ring holds ${v}. One NOT flips the digit, the other flips it back.`,
+    off:"No power, so the NOT circuits stopped. The digit is gone.",
+    again:(a, b) => `But not without power: it was ${a}, now ${b}.`,
+    same:v => `It is ${v} again, but only by chance.`,
+    end:"A memory cell is built on such a ring. It keeps one bit: a 0 or a 1.",
+    doHold:v => `Press and hold ${v}`, doLeave:"Now let go", doNext:v => `Now hold ${v} and let go`, doOff:"Now switch the power off", doOn:"Switch the power back on"
   },
   ru: {
     title:"Один бит памяти — Circuitarium",
     desc:"Подержи цифру на проводе и отпусти: провод забудет, а кольцо из двух схем «не» запомнит. Маленький инструмент от Circuitarium, 3D-видеокурса о том, как работает чип.",
-    name:"Что удержит цифру?", wire:"ПРОВОД", ring:"КОЛЬЦО", not:"НЕ", hold:"держи", power:"Питание", sound:"Звук", back:"← Смотреть курс", lang:"Язык",
+    goal:"Кто запомнит цифру?", won:"Цифру помнит кольцо", wire:"ПРОВОД", ring:"КОЛЬЦО", not:"НЕ", hold:"держи", empty:"пусто", power:"Питание", reset:"Сначала", sound:"Звук", back:"← Смотреть курс", next:"Смотреть курс →", lang:"Язык",
     pad:["Держи, чтобы подать на провод ноль", "Держи, чтобы подать на провод единицу"],
     aWire:v => v === "" ? "Провод: пусто" : `Провод: ${v}`, aRing:v => v === "" ? "Кольцо: нет питания" : `Кольцо: ${v}`,
-    start:"Подержи единицу и отпусти.",
-    hold1:"Пока держишь, единица есть и на проводе, и в кольце.",
-    hold0:"Теперь и на проводе, и в кольце ноль.",
-    hold0first:"Пока держишь, ноль есть и на проводе, и в кольце.",
-    left1:"Отпускаешь, и на проводе пусто. А кольцо свою единицу держит.",
-    left0:"Кольцо держит ноль так\u00a0же, как держало единицу.",
-    left0first:"Отпускаешь, и на проводе пусто. А кольцо свой ноль держит.",
-    off:"Питания нет, схемы «не» не\u00a0работают. Цифра пропала.",
-    offPad:"Без питания цифру держать нечем.",
-    again:"Питание вернулось, но свою цифру кольцо забыло. Эта выпала случайно.",
-    h0:"Две схемы «не» в кольце: выход каждой идёт на вход другой",
-    hPadPower:["Попробуй ноль. Потом выключи питание.", "Попробуй единицу. Потом выключи питание."],
-    hPower:"Теперь выключи питание.", hBack:"Включи питание обратно.", hPad:["Попробуй ещё ноль.", "Попробуй ещё единицу."],
-    hIn:"Выключатель слева впускает в кольцо новую цифру",
-    end:"На таких кольцах построена ячейка памяти, она помнит один бит. На чертеже калькулятора 166 таких ячеек."
+    start:"Отправим её сразу на провод и в кольцо.",
+    held:v => `${v} теперь и на проводе, и в кольце.`,
+    left:v => v ? "Провод сразу всё забыл. А кольцо свою единицу держит." : "Провод сразу всё забыл. А кольцо свой ноль держит.",
+    left2:v => `Теперь кольцо держит ${v}. Одна «не» меняет цифру, другая меняет обратно.`,
+    off:"Питания нет, и схемы «не» не\u00a0работают. Цифра пропала.",
+    again:(a, b) => `Но без питания забывает: ${a ? "была 1, стал 0" : "был 0, стала 1"}.`,
+    same:v => `Снова ${v}, но это просто совпадение.`,
+    end:"На таком кольце построена ячейка памяти. Она хранит один бит: 0 или 1.",
+    doHold:v => `Зажми ${v} и держи`, doLeave:"Теперь отпусти", doNext:v => `Теперь зажми ${v} и отпусти`, doOff:"Теперь выключи питание", doOn:"Включи питание обратно"
   }
 };
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -298,9 +311,9 @@ function pickLang() {
 let lang = pickLang();
 
 /* ── state ── q is the digit at node Q; it means nothing while power is off */
-let power = true, q = 0, held = null;            // held = { v, src, t, out }
+let power = true, q = 0, was = 0, starts = 0, held = null;   // held = { v, src, t, out }; was = the digit before the power went off
 const done = { 1:false, 0:false, power:false };  // for the closing line
-let line = "start", lineTimer = 0, liveTimer = 0, timers = [];
+let line = "start", liveTimer = 0, timers = [], cheered = false;
 
 /* ── sound (the counter's triangle click) ── */
 let sound = true;
@@ -339,6 +352,7 @@ function note(freq, dur, peak) {
   p.then(() => { if (sound && performance.now() - t0 < 120) tone(freq, dur, peak); }).catch(() => {});
 }
 const NOTE = [392.00, 523.25];
+function fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => { if (sound) note(f, 0.16, 0.16); }, i * 90)); }
 ["pointerup", "click", "keydown"].forEach(n => document.addEventListener(n, () => { const p = ensureAudio(); if (p) p.catch(() => {}); }, true));
 document.addEventListener("visibilitychange", () => {
   if (!ac) return;
@@ -375,49 +389,48 @@ function settle() {            // every wire at once to what the state says
   setQ(v); setN(v); setRet(v);
 }
 
-/* ── words ── */
-function say(key, ms) {
-  clearTimeout(lineTimer);
-  if (ms) { const back = line; lineTimer = setTimeout(() => say(back), ms); } else line = key;
-  $("#sum").textContent = T[lang][key];
-  $("#sum").dataset.key = key;
+/* ── words ── one line says what happened, the other what to do; "cue" is the control to light up */
+const allDone = () => done[1] && done[0] && done.power;
+function words() {
+  const t = T[lang], v = held ? held.v : q, end = allDone() && !held && power && line === "again", miss = done[1] ? done[0] ? null : 0 : 1;
+  const st = line === "again" ? (q === was ? t.same(q) : t.again(was, q)) : typeof t[line] === "function" ? t[line](v) : t[line];
+  let act = "", cue = "";
+  if (held) act = held.out ? "" : t.doLeave;
+  else if (!power) { act = t.doOn; cue = "power"; }
+  else if (miss !== null) { act = done[1] || done[0] || done.power ? t.doNext(miss) : t.doHold(1); cue = "p" + miss; }
+  else if (!done.power) { act = t.doOff; cue = "power"; }
+  $("#goal").textContent = allDone() ? t.won : t.goal; $("#won").hidden = !allDone();
+  $("#st").textContent = st; $("#do").textContent = act; $("#more").textContent = end ? t.end : ""; $("#next").hidden = !allDone(); $("#back").hidden = allDone();
+  $("#reset").hidden = !(done[1] || done[0] || done.power);
+  $(".p1").classList.toggle("cue", cue === "p1"); $(".p0").classList.toggle("cue", cue === "p0");
+  const pw = $("#power"); pw.classList.toggle("cue", cue === "power"); if (cue === "power" || done.power) pw.hidden = false; else if (line === "start") pw.hidden = true;
   clearTimeout(liveTimer);
-  liveTimer = setTimeout(() => { $("#live").textContent = T[lang][$("#sum").dataset.key]; }, 250);
+  liveTimer = setTimeout(() => { $("#live").textContent = (end ? t.won + ". " : "") + st + " " + act + $("#more").textContent; }, 250);
 }
-function hint() {
-  const t = T[lang], all = done[1] && done[0] && done.power, any = done[1] || done[0];
-  $("#hint").classList.toggle("max", all);
-  $("#hint").textContent =
-    all ? t.end :
-    held ? t.hIn :
-    !power ? t.hBack :
-    !any ? (done.power ? t.start : t.h0) :
-    done[1] && done[0] ? t.hPower :
-    (done.power ? t.hPad : t.hPadPower)[done[0] ? 1 : 0];
-}
+const say = key => { line = key; words(); };
 
 /* ── actions ── */
 function press(v, src) {
-  if (!power) { say("offPad", 2000); return; }
+  if (!power) return;          // the switch is already lit and named: it is the only way on
   if (held) { if (!held.out) return; letGo(); }   // one wire, one digit at a time
   settle();
   held = { v, src, t:performance.now(), out:0 };
   q = v;
   const pad = $(`.p${v}`); pad.classList.add("down"); pad.setAttribute("aria-pressed", "true");
-  col.classList.remove("ask"); col.classList.add("held");
+  col.classList.add("held");
   input(v);
   later(115, () => tile(tWire, v, true));
   later(90, () => seg("#inEnd", v));
   later(95, () => setQ(v, true));
   later(175, () => setN(v));
   later(255, () => setRet(v));
-  say(v ? "hold1" : done[1] ? "hold0" : "hold0first"); hint();
+  say("held");
   note(NOTE[v], 0.09, 0.18); buzz(8);
 }
 function release(src) {
   if (!held || held.src !== src || held.out) return;
   const left = MIN_HOLD - (performance.now() - held.t);
-  if (left > 0) held.out = setTimeout(letGo, left); else letGo();
+  if (left > 0) { held.out = setTimeout(letGo, left); } else letGo();
 }
 function lift() {              // the input wire is free again, whatever the reason
   if (!held) return;
@@ -430,20 +443,26 @@ function letGo() {
   if (!held) return;
   const v = held.v;
   lift();
-  const first0 = !done[1];
+  const second = !done[v] && done[1 - v];
   done[v] = true;
-  say(v ? "left1" : first0 ? "left0first" : "left0"); hint();
+  say(second ? "left2" : "left"); cheer();
   note(NOTE[v], 0.09, 0.08);
+}
+function cheer() {             // all three steps seen, whatever the order: once per visit
+  if (cheered || !allDone()) return;
+  cheered = true; setTimeout(fanfare, 380); buzz([10, 40, 10]);
 }
 function togglePower() {
   lift();
   power = !power;
   $("#power").setAttribute("aria-pressed", power);
   $$(".pad").forEach(p => p.setAttribute("aria-disabled", !power));
-  col.classList.toggle("off", !power); col.classList.remove("ask");
+  col.classList.toggle("off", !power);
   if (!power) { settle(); say("off"); note(130.81, 0.14, 0.18); }
   else {
-    q = Math.random() < .5 ? 0 : 1;               // two NOT circuits fall to one side or the other
+    /* two NOT circuits fall to one side or the other, whatever they held before. The first start of a visit shows
+       the case where the loss can be seen; every later one is a coin toss, and the words say so when it matches */
+    was = q; q = starts++ ? (Math.random() < .5 ? 0 : 1) : 1 - was;
     done.power = true;
     settle();
     if (!reduced()) {
@@ -452,9 +471,14 @@ function togglePower() {
       [110, 220, 330].forEach((ms, i) => later(ms, () => show(i % 2 ? q : 1 - q)));
       later(450, settle);
     }
-    say("again"); note(261.63, 0.12, 0.12);
+    say("again"); note(261.63, 0.12, 0.12); cheer();
   }
-  hint(); buzz(8);
+  buzz(8);
+}
+function reset() {
+  lift(); power = true; q = was = starts = 0; done[1] = done[0] = done.power = cheered = false;
+  $("#power").setAttribute("aria-pressed", true); $$(".pad").forEach(p => p.setAttribute("aria-disabled", false));
+  col.classList.remove("off"); settle(); say("start"); note(130.81, 0.14, 0.18); buzz(8);
 }
 function toggleSound() {
   sound = !sound;
@@ -470,16 +494,16 @@ function texts() {
   $('meta[name="description"]').setAttribute("content", t.desc);
   $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $(".lang").setAttribute("aria-label", t.lang);
-  $("#eyebrow").textContent = t.name; $("#capWire").textContent = t.wire; $("#capRing").textContent = t.ring;
+  $("#capWire").textContent = t.wire; $("#capRing").textContent = t.ring;
   $$("[data-not]").forEach(e => { e.textContent = t.not; });
   $$(".hw").forEach(e => { e.textContent = t.hold; });
   $$(".pad").forEach(p => p.setAttribute("aria-label", t.pad[p.dataset.d]));
+  tWire.dataset.e = tRing.dataset.e = t.empty;
   $("#powerT").textContent = t.power; $("#soundT").textContent = t.sound;
-  $("#back").textContent = t.back;
-  $("#back").href = $("#brand").href = "index.html?lang=" + lang;
+  $("#reset").textContent = t.reset; $("#back").textContent = t.back; $("#next").textContent = t.next;
+  $("#next").href = $("#back").href = $("#brand").href = "index.html?lang=" + lang;
   tWire.setAttribute("aria-label", t.aWire(tWire.dataset.v)); tRing.setAttribute("aria-label", t.aRing(tRing.dataset.v));
-  $("#sum").textContent = $("#live").textContent = t[$("#sum").dataset.key];
-  hint();
+  words();
 }
 function setLang(L) {
   if (L === lang) return;
@@ -492,6 +516,7 @@ function setLang(L) {
 /* ── wiring ── */
 $$(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 $("#power").onclick = togglePower;
+$("#reset").onclick = e => { reset(); if (!e.detail) $(".p1").focus(); };
 $("#sound").onclick = toggleSound;
 let byHand = 0;                // time of the last real press, to tell a screen reader's bare click
 $$(".pad").forEach(p => {
@@ -514,6 +539,7 @@ document.addEventListener("keydown", e => {
   if (v !== null) { if (!e.repeat) { byHand = performance.now(); press(v, "key" + e.code); } return; }
   if (e.repeat) return;
   if (e.code === "KeyP") togglePower();
+  else if (e.code === "KeyR") reset();
   else if (e.code === "KeyS") toggleSound();
 });
 document.addEventListener("keyup", e => {
@@ -524,7 +550,6 @@ addEventListener("blur", letGo);
 document.addEventListener("visibilitychange", () => { if (document.hidden) letGo(); });
 
 $("#sound").setAttribute("aria-pressed", sound); if (!audioOk) $("#sound").hidden = true;
-$("#sum").dataset.key = line;
 settle(); tile(tWire, ""); texts();
 })();
 </script>

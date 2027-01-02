@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One plus one — Circuitarium</title>
-<meta name="description" content="Flip two digits and try three circuits. Only one of them adds 1 + 1 right. A small tool from Circuitarium, the 3D video course on how a chip works.">
+<meta name="description" content="This calculator says 1 + 1 = 3. Find the part that fixes it. A small tool from Circuitarium, the 3D video course on how a chip works.">
 <meta property="og:title" content="One plus one — Circuitarium">
-<meta property="og:description" content="Flip two digits and try three circuits. Only one of them adds 1 + 1 right.">
+<meta property="og:description" content="This calculator says 1 + 1 = 3. Find the part that fixes it.">
 <meta name="theme-color" content="#0b0e15">
 <link rel="icon" type="image/png" href="brand/icon_64.png">
 <style>
   :root {
     --bg:#0b0e15; --panel:#121724; --panel2:#19202f; --line:#222a3b; --line2:#313b52;
     --ink:#eef1f6; --dim:#99a3b5; --mute:#5f6a80;
-    --red:#ff5d52; --blue:#4a7dff;
+    --red:#ff5d52; --blue:#4a7dff; --ok:#46c98b;
     --bar:56px; --r:16px;
     --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   }
@@ -24,28 +24,50 @@
   button, input { font:inherit; color:inherit; }
   :focus-visible { outline:2px solid var(--blue); outline-offset:3px; border-radius:6px; }
   .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
-  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
   /* ── top bar (same as index.html) ── */
   .bar { position:sticky; top:0; z-index:30; background:rgba(11,14,21,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
   .bar .wrap { display:flex; align-items:center; gap:10px; height:var(--bar); }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
+  .brand { display:flex; align-items:center; min-height:44px; gap:10px; font-weight:800; letter-spacing:.08em; font-size:15px; }
   .brand img { width:28px; height:auto; display:block; }
   .lang { margin-left:auto; display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
-  .lang button { min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
+  .lang button::after { content:""; position:absolute; inset:-6px 0; }   /* a 44 px target, the look stays */
+  .lang button { position:relative; min-width:44px; height:32px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
   .lang button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
 
   /* ── stage: sizes live in variables, so phone and desktop are one layout ── */
-  .stage { --tw:72px; --th:76px; --ow:58px; --oh:62px; --band:43px; --gate:51px; --outb:24px; --f:44px; --gap:6px;
+  .stage { --tw:72px; --th:66px; --ow:58px; --oh:56px; --band:36px; --gate:50px; --outb:16px; --f:44px; --gap:8px; --say:64px; --pick:72px;
            min-height:calc(100vh - var(--bar) - 1px); min-height:calc(100dvh - var(--bar) - 1px); display:flex; flex-direction:column; align-items:center; justify-content:center;
            padding:8px 12px 4px; touch-action:manipulation; }
   .col { width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; gap:var(--gap); }
-  .stage .eyebrow { text-align:center; line-height:18px; }
 
-  .box { position:relative; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:6px 8px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  /* ── the job, in words: what you are here for ── */
+  .goal { text-align:center; }
+  .goal h1 { font-size:22px; line-height:27px; font-weight:800; letter-spacing:-.01em; text-wrap:balance; }
+  .goal h1 .mk { display:inline-grid; margin:-4px 0 -4px 8px; vertical-align:-2px; } .goal h1 .mk[hidden] { display:none; }
+  .goal p { font-size:16px; line-height:21px; font-weight:600; color:#c3cad8; }
+  /* ── what just happened, and the one thing to do now ── */
+  .say { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; min-height:var(--say); text-align:center; text-wrap:balance; }
+  .say .st { white-space:pre-line; color:var(--dim); font-size:14.5px; line-height:19px; font-weight:600; }
+  .say .do { color:var(--ink); font-size:17px; line-height:23px; font-weight:800; }
+  .say .do:empty { display:none; }
+  .say.end { justify-content:center; } .say.end .st { color:var(--ink); }
+  /* right and wrong: a mark, never colour alone. Red and blue are taken by the digits */
+  .mk { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; flex:none; background:var(--ink); color:var(--bg); }
+  .mk svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .mk.ok { background:var(--ok); }
+  .mk.pop { animation:pop .26s ease-out; }
+  @keyframes pop { 0% { transform:scale(.3); } 65% { transform:scale(1.18); } 100% { transform:none; } }
+  /* the control to press now, and only that one */
+  .cue { animation:cue 1.5s ease-out infinite; }
+  @keyframes cue { 0% { outline-color:rgba(238,241,246,1); outline-offset:0; } 70%,100% { outline-color:rgba(238,241,246,0); outline-offset:5px; } }
+  .cue:not(:focus-visible) { outline:2px solid transparent; }
+  .cue:focus-visible { animation:none; outline:2px solid var(--blue) !important; outline-offset:3px; }
+
+  .box { position:relative; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:10px 8px 6px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
   .box.pulse { animation:pulse .7s ease-out; }
-  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(238,241,246,.5); } 100% { box-shadow:0 0 0 18px rgba(238,241,246,0); } }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(70,201,139,.6); } 100% { box-shadow:0 0 0 18px rgba(70,201,139,0); } }
 
   /* wires: colour = the digit on the wire */
   .wires { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
@@ -66,51 +88,63 @@
 
   /* inputs are keys: they stand on an edge and go down under the finger. outputs are flat. */
   .in { display:flex; justify-content:center; align-items:flex-end; gap:10px; position:relative; }
-  .key { display:flex; flex-direction:column; align-items:center; }
-  .key i, .plus { font-style:normal; color:var(--dim); font-weight:700; }
-  .key i { font-size:12px; line-height:15px; }
-  .plus { width:26px; text-align:center; font-size:28px; font-weight:800; line-height:var(--th); }
+  .plus { color:var(--dim); width:26px; text-align:center; font-size:28px; font-weight:800; line-height:var(--th); }
   .key .tile { width:var(--tw); height:var(--th); font-size:calc(var(--th) * .6); cursor:pointer; box-shadow:inset 0 -8px 16px rgba(0,0,0,.4), 0 3px 0 var(--line2); }
   .key .tile.one { box-shadow:inset 0 0 16px rgba(255,93,82,.28), inset 0 -8px 16px rgba(0,0,0,.35), 0 3px 0 #8f3a38; }
-  .key .tile:active { transform:translateY(3px); box-shadow:inset 0 -8px 16px rgba(0,0,0,.4), 0 0 0 var(--line2); }
+  .key .tile:active { transform:translateY(3px); }
   @media (hover:hover) { .key .tile:not(.one):hover { border-color:#4a5672; } }
 
-  .gates, .outs { display:grid; grid-template-columns:150fr 171fr; gap:12px; position:relative; }
+  /* the two parts inside the machine */
+  .gates, .outs { display:grid; grid-template-columns:1fr 1fr; gap:14px; position:relative; }
   .gates { margin-top:var(--band); }
-  .and { display:flex; flex-direction:column; align-items:center; justify-content:center; height:var(--gate); background:var(--panel2); border:1.5px solid var(--line2); border-radius:8px; line-height:1.15; }
-  .and b { font-size:17px; font-weight:800; }
-  .and small { font-size:12px; font-weight:600; color:var(--dim); }
-  .seg { display:flex; align-items:stretch; height:var(--gate); padding:2px; border-radius:8px; background:var(--panel2); border:1.5px solid var(--line2); }
-  .seg button { flex:1 1 0; min-width:52px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--dim); font-size:16px; font-weight:800; cursor:pointer; transition:background .12s, color .12s; }
-  .seg button:hover { color:var(--ink); }
-  .seg button[aria-checked="true"] { background:var(--ink); color:var(--bg); }
+  .part { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; height:var(--gate); min-width:0; padding:0 4px; background:var(--panel2); border:1.5px solid var(--line2); border-radius:10px; color:var(--dim); font-size:12px; line-height:15px; font-weight:600; text-align:center; }
+  .part b { color:var(--ink); font-size:16px; line-height:20px; font-weight:800; white-space:nowrap; }
+  .part .mk { position:absolute; right:-7px; top:-9px; box-shadow:0 0 0 3px var(--panel); }
+  .slot[data-s="ok"] { cursor:default; }
+  .slot { cursor:pointer; transition:border-color .15s; }
+  .slot[data-s="bad"] { border:2px dashed var(--ink); }
+  .slot[data-s="ok"] { border-color:var(--ok); }
+  .slot.plug { animation:plug .22s ease-out; }
+  @keyframes plug { 0% { transform:translateY(10px); opacity:.3; } 100% { transform:none; opacity:1; } }
   .outs { margin-top:var(--outb); }
-  .out { position:relative; display:flex; flex-direction:column; align-items:center; }
-  .out em { position:absolute; left:calc(50% + 7px); bottom:100%; height:var(--outb); display:flex; align-items:center; font-style:normal; font-size:12px; font-weight:600; color:var(--dim); white-space:nowrap; }
+  .out { display:flex; flex-direction:column; align-items:center; }
   .out .tile { width:var(--ow); height:var(--oh); font-size:calc(var(--oh) * .62); }
-  .w { height:20px; line-height:20px; color:var(--dim); font-size:14px; font-weight:700; }
+  .w { height:20px; line-height:20px; color:var(--dim); font-size:13px; font-weight:700; }
   .w.on { color:var(--ink); }
   .both { position:absolute; bottom:0; height:20px; line-height:20px; color:var(--ink); font-size:14px; font-weight:700; transform:translateX(-50%); opacity:0; transition:opacity .15s; }
   .both.on { opacity:1; }
 
   .dec { position:relative; font-size:var(--f); font-weight:800; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:pre; }
+  .dec .mk { position:absolute; left:calc(100% + 14px); top:calc(50% - 13px); width:26px; height:26px; }
   .r { position:relative; display:inline-block; transition:color .12s; }
   /* the strike is slanted: a level one would hide inside the middle bar of a 3 */
-  .r::after, .strip s::after { content:""; position:absolute; left:-22%; right:-22%; top:calc(50% - 1px); height:3px; border-radius:2px; background:var(--ink); transform:rotate(-40deg) scaleX(0); }
+  .r::after { content:""; position:absolute; left:-22%; right:-22%; top:calc(50% - 1px); height:3px; border-radius:2px; background:var(--ink); transform:rotate(-40deg) scaleX(0); }
   .r.bad { color:var(--dim); }
   .r.bad::after { transform:rotate(-40deg); transition:transform .16s ease-out; }
-  .sum { display:grid; place-items:center; color:var(--ink); font-size:15px; line-height:20px; height:40px; font-weight:600; text-align:center; text-wrap:balance; white-space:pre-line; }
+  .r.good { color:var(--ok); }
 
-  .strip { list-style:none; width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-  .strip li { height:32px; display:grid; place-items:center; border:1px solid var(--line); border-radius:6px; color:#76829a; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; transition:color .15s, border-color .15s; }
-  .strip li.seen { color:var(--ink); border-color:var(--line2); }
-  .strip li.bad { color:var(--dim); border-style:dashed; border-color:#4a5672; }
-  .strip s { position:relative; display:inline-block; text-decoration:none; }
-  .strip s::after { left:-40%; right:-40%; top:calc(50% - .5px); height:1.5px; transform:rotate(-40deg); }
-  .strip li.now { border:1.5px solid var(--ink); }
-  .strip li.now.bad { border-style:dashed; }
+  /* the spare parts, and later, in the same place, the sums left to check */
+  .row { width:100%; display:grid; gap:8px; min-height:var(--pick); }
+  .row[hidden] { display:none; }
+  .seg { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .seg button { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; padding:0; border:1.5px solid #55607a; border-radius:12px; background:var(--panel2); color:var(--dim); font-size:12px; line-height:15px; font-weight:600; cursor:pointer; transition:background .12s, border-color .12s, transform .1s; }
+  .seg i { font-style:normal; font-size:13px; line-height:17px; font-weight:700; }
+  .seg b { color:var(--ink); font-size:14.5px; line-height:19px; font-weight:800; white-space:nowrap; }
+  @media (max-width:599px), (max-height:500px) { html[lang="ru"] .seg b { font-size:13px; letter-spacing:-.03em; } }
+  @media (max-width:374px), (max-height:500px) { html[lang="ru"] .seg b { font-size:12px; letter-spacing:-.04em; } }
+  .seg button:active, .chk button:active { transform:scale(.97); }
+  .seg button[aria-checked="true"] { border-color:var(--dim); background:var(--panel); }
+  .seg button.bad { border:1.5px dashed var(--line2); background:transparent; }
+  .seg button.bad b { color:var(--dim); font-weight:700; }
+  .seg button.hop { animation:hop .42s ease-out; }
+  @keyframes hop { 0%,100% { transform:none; } 35% { transform:translateY(-7px); } 70% { transform:translateY(1px); } }
+  .seg .mk { position:absolute; right:-5px; top:-7px; width:20px; height:20px; box-shadow:0 0 0 3px var(--bg); background:var(--dim); }
+  .chk { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .chk button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:1.5px solid #55607a; border-radius:12px; background:var(--panel2); font-size:16px; line-height:20px; font-weight:800; font-variant-numeric:tabular-nums; cursor:pointer; white-space:nowrap; transition:border-color .15s, transform .1s; }
+  .chk button span:not(.mk) { color:var(--dim); line-height:22px; }
+  .chk button.seen { background:transparent; border-color:var(--line2); }
+  .chk button.now { border-color:var(--ok); }
 
-  .hint { color:var(--dim); font-size:13px; line-height:18px; text-align:center; }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line2);
          background:var(--panel); font-weight:700; font-size:15px; cursor:pointer; white-space:nowrap; transition:border-color .2s, background .2s, transform .1s; }
   .btn:hover { border-color:#4a5672; }
@@ -124,46 +158,60 @@
   .tog[hidden] { display:none; }
   .back { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--dim); font-size:14px; font-weight:600; }
   .back:hover { color:var(--ink); }
+  .nav { display:flex; justify-content:center; align-items:center; gap:10px; }
+  .back { white-space:nowrap; }
+  .next { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; background:var(--ink); color:var(--bg); font-size:15px; font-weight:800; white-space:nowrap; transition:transform .1s; }
+  .next:active { transform:scale(.97); }
+  .next[hidden], .back[hidden] { display:none; }
 
-  @media (max-height:640px) {   /* small phones and phones with a browser toolbar */
-    .stage { --th:60px; --oh:50px; --band:36px; --gate:51px; --outb:22px; --f:38px; --gap:4px; }
+  .btn[hidden] { display:none; }
+
+  @media (max-width:599px) and (max-height:680px) {   /* small phones and phones with a browser toolbar */
+    .stage { --th:54px; --oh:48px; --band:30px; --gate:46px; --outb:12px; --f:38px; --gap:6px; --say:64px; --pick:66px; }
+    .goal h1 { font-size:21px; line-height:25px; } .goal p { font-size:15px; line-height:19px; }
+    .box { padding-top:8px; padding-bottom:3px; }
   }
-  @media (max-width:400px) { .hint { font-size:12px; } }
-  @media (max-width:899px) { html[lang="ru"] .seg button { font-size:14.5px; } }   /* «или» keeps air around it */
+  @media (max-width:599px) and (max-height:570px) {
+    .stage { --th:46px; --oh:38px; --band:26px; --gate:44px; --outb:10px; --f:32px; --gap:4px; --pick:62px; padding-top:4px; }
+    .goal h1 { font-size:19px; line-height:22px; }
+    .w, .both { height:17px; line-height:17px; }
+  }
   @media (max-width:599px) and (min-height:800px) {   /* tall phones: the digits take the free height */
-    .stage { --tw:84px; --th:94px; --ow:68px; --oh:76px; --band:52px; --gate:54px; --outb:28px; --f:56px; --gap:9px; }
+    .stage { --tw:84px; --th:88px; --ow:68px; --oh:72px; --band:46px; --gate:56px; --outb:22px; --f:54px; --gap:12px; --pick:78px; }
+    .goal h1 { font-size:25px; line-height:31px; }
   }
-  @media (min-width:600px) and (min-height:760px) {
-    .stage { --tw:88px; --th:96px; --ow:72px; --oh:78px; --band:54px; --gate:54px; --outb:28px; --f:60px; --gap:8px; }
-    .stage .eyebrow { margin-bottom:2px; }
-    .box { padding:8px 12px 10px; }
-    .key i { font-size:14px; line-height:18px; }
-    .and b { font-size:19px; } .and small, .out em { font-size:13px; } .seg button { font-size:18px; }
-    .sum { font-size:17px; line-height:22px; height:44px; }
-    .strip { gap:8px; } .strip li { height:36px; font-size:16px; }
-    .hint { font-size:15px; line-height:20px; }
+  @media (min-width:600px) and (min-height:820px) {
+    .stage { --tw:88px; --th:84px; --ow:72px; --oh:70px; --band:44px; --gate:58px; --outb:20px; --f:54px; --gap:10px; --say:72px; --pick:80px; }
+    .goal h1 { font-size:28px; line-height:34px; } .goal p { font-size:18px; line-height:24px; }
+    .box { padding:14px 16px 8px; }
+    .part { font-size:14px; line-height:18px; } .part b { font-size:19px; line-height:24px; }
+    .say .st { font-size:16px; line-height:22px; } .say .do { font-size:19px; line-height:26px; }
+    .seg button { font-size:14px; line-height:18px; } .seg i { font-size:14px; } .seg b { font-size:18px; line-height:23px; }
+    .chk button { font-size:20px; }
   }
   @media (min-width:600px) and (min-height:900px) {
-    .stage { --tw:104px; --th:118px; --ow:88px; --oh:98px; --band:64px; --gate:60px; --outb:32px; --f:76px; --gap:12px; }
+    .stage { --tw:104px; --th:108px; --ow:88px; --oh:88px; --band:56px; --gate:66px; --outb:26px; --f:68px; --gap:14px; }
   }
   @media (min-width:900px) {
     .wrap { padding:0 28px; }
     :root { --bar:64px; }
     .brand { font-size:16px; }
   }
-  /* phone on its side: the circuit left, the answer and the buttons right */
+  /* phone on its side: the machine left, the words and the buttons right */
   @media (orientation:landscape) and (max-height:500px) {
-    .stage { --th:60px; --oh:48px; --band:34px; --gate:51px; --outb:22px; --f:38px; }
-    .col { display:grid; max-width:760px; grid-template-columns:336px minmax(0,1fr); grid-template-rows:1fr repeat(5,auto) 1fr; gap:4px 20px; justify-items:center; }
+    .stage { --th:44px; --oh:38px; --band:24px; --gate:44px; --outb:12px; --f:32px; --pick:64px; --say:60px; }
+    .col { display:grid; max-width:780px; grid-template-columns:288px minmax(0,1fr); grid-template-rows:1fr repeat(4,auto) 1fr; gap:3px 20px; justify-items:center; }
     .col > * { grid-column:2; }
-    .col > .box { grid-area:1/1/8/2; align-self:center; }
-    .stage .eyebrow { align-self:end; letter-spacing:.1em; }
-    .hint { min-height:36px; display:grid; place-items:center; text-wrap:balance; }
-    .back { align-self:start; }
+    .col > .box { grid-area:1/1/6/2; align-self:end; }
+    .col > .dec { grid-area:6/1; align-self:start; margin-top:3px; }
+    .part b { font-size:14px; } .box { padding-top:8px; padding-bottom:2px; }
+    .goal { align-self:end; grid-row:1; } .goal h1 { font-size:20px; line-height:24px; } .goal p { font-size:14.5px; line-height:19px; }
+    .nav { align-self:start; }
   }
   @media (prefers-reduced-motion:reduce) {
-    .tile.flip span, .box.pulse { animation:none; }
-    .tile, .btn, .tog i, .tog i::after, .seg button, .wires circle, .both, .r, .r.bad::after, .strip li { transition:none; }
+    .tile.flip span, .box.pulse, .mk.pop, .slot.plug, .seg button.hop { animation:none; }
+    .cue, .cue:not(:focus-visible) { animation:none; outline:2px solid var(--ink); outline-offset:1px; }
+    .tile, .btn, .tog i, .tog i::after, .seg button, .chk button, .slot, .wires circle, .both, .r, .r.bad::after { transition:none; }
   }
 </style>
 </head>
@@ -179,85 +227,88 @@
 
 <main class="stage" id="stage">
   <div class="col">
-    <h1 class="eyebrow" id="eyebrow">Add two digits with two circuits</h1>
+    <div class="goal"><h1><span id="goal">Fix the calculator</span><span class="mk ok" id="won" hidden></span></h1><p id="aim">Make it show 1 + 1 = 2</p></div>
     <div class="box" id="box">
       <svg class="wires" id="wires" aria-hidden="true"></svg>
       <div class="in">
-        <div class="key"><i aria-hidden="true">A</i><button class="tile" type="button" id="inA"><span>0</span></button></div>
+        <div class="key"><button class="tile one" type="button" id="inA"><span>1</span></button></div>
         <span class="plus" aria-hidden="true">+</span>
-        <div class="key"><i aria-hidden="true">B</i><button class="tile" type="button" id="inB"><span>0</span></button></div>
+        <div class="key"><button class="tile one" type="button" id="inB"><span>1</span></button></div>
       </div>
       <div class="gates">
-        <div class="and" id="and"><b id="andT">AND</b><small id="andR">both are ones</small></div>
-        <div class="seg" role="radiogroup" id="seg">
-          <button type="button" role="radio" data-gate="or">OR</button>
-          <button type="button" role="radio" data-gate="and">AND</button>
-          <button type="button" role="radio" data-gate="xor">XOR</button>
-        </div>
+        <div class="part" id="and" role="img"><span id="andC"></span><b id="andR"></b><span class="mk ok" id="andM"></span></div>
+        <button class="part slot" type="button" id="slot"><span id="slotC"></span><b id="slotR"></b><span class="mk" id="slotM"></span></button>
       </div>
       <div class="outs">
-        <div class="out"><em id="capC" aria-hidden="true">carry</em><div class="tile" role="img" id="outC"><span>0</span></div><div class="w" id="w2" aria-hidden="true">2</div></div>
-        <div class="out"><em id="capS" aria-hidden="true">sum digit</em><div class="tile" role="img" id="outS"><span>0</span></div><div class="w" id="w1" aria-hidden="true">1</div></div>
+        <div class="out"><div class="tile" role="img" id="outC"><span>1</span></div><div class="w" id="w2" aria-hidden="true"></div></div>
+        <div class="out"><div class="tile" role="img" id="outS"><span>1</span></div><div class="w" id="w1" aria-hidden="true"></div></div>
         <div class="both" id="both" aria-hidden="true">+</div>
       </div>
     </div>
-    <div class="dec" id="dec" aria-hidden="true"><span id="q">0 + 0 = </span><span class="r" id="r">0</span></div>
-    <div class="sum" id="sum" aria-hidden="true"></div>
+    <div class="dec" id="dec" aria-hidden="true"><span id="q">1 + 1 = </span><span class="r" id="r">3</span><span class="mk" id="decM"></span></div>
+    <div class="say" id="say" aria-hidden="true"><p class="st" id="st"></p><p class="do" id="do"></p></div>
     <div class="sr" id="live" aria-live="polite"></div>
-    <ul class="strip" id="strip"><li></li><li></li><li></li><li></li></ul>
-    <p class="hint" id="hint"></p>
+    <div class="row seg" role="radiogroup" id="seg">
+      <button type="button" role="radio" data-gate="or"></button>
+      <button type="button" role="radio" data-gate="and"></button>
+      <button type="button" role="radio" data-gate="xor"></button>
+    </div>
+    <div class="row chk" role="group" id="chk" hidden>
+      <button type="button" data-case="3"></button>
+      <button type="button" data-case="1"></button>
+      <button type="button" data-case="2"></button>
+      <button type="button" data-case="0"></button>
+    </div>
     <div class="ctl">
-      <button class="btn" type="button" id="reset">Reset</button>
+      <button class="btn" type="button" id="reset" hidden>Start over</button>
       <button class="btn tog" type="button" id="sound" aria-pressed="true"><span id="soundT">Sound</span><i aria-hidden="true"></i></button>
     </div>
-    <a class="back" id="back" href="index.html">← Watch the course</a>
+    <div class="nav"><a class="back" id="back" href="index.html">← Watch the course</a><a class="next" id="next" href="columns.html" hidden></a></div>
   </div>
 </main>
 
 <script>
-/* Circuitarium "One plus one" (episode 5). One file, no network. Saved: language "cx-lang", sound "cx-snd". */
+/* Circuitarium "One plus one" (episode 5). One file, no network. Saved: language "cx-lang", sound "cx-snd".
+   The page opens as a repair job: 1 + 1 with the wrong part plugged in on purpose, and it says so. */
 (() => {
 const T = {
   en: {
     title:"One plus one — Circuitarium",
-    desc:"Flip two digits and try three circuits. Only one of them adds 1 + 1 right. A small tool from Circuitarium, the 3D video course on how a chip works.",
-    eyebrow:"Add two digits with two circuits", carry:"carry", sumDigit:"sum digit", both:"both are ones",
-    gate:{ or:"OR", and:"AND", xor:"XOR" }, seg:"Circuit for the sum digit", strip:"All four cases",
-    reset:"Reset", sound:"Sound", back:"← Watch the course", lang:"Language",
-    carryL:v => `Carry: ${v}`, sumL:v => `Sum digit: ${v}`, wrong:"wrong", right:"correct", notYet:"not tried yet",
-    start:"Tap A or B.",
-    ok:"Correct.",
-    left:(n, c) => n === 1 ? `One case left: ${c}.` : n === 2 ? "Two cases left." : "Three cases left.",
-    bad:(a, b, r) => `The circuit says ${r}. But ${a} + ${b} = ${a + b}.`,
-    swap:"Try another circuit on the right.",
-    two:"Carry lit, sum dark: 10, which is two.",
-    orEnd:"Three cases are right. Only one is wrong: 1 + 1.",
-    andEnd:"Only 0 + 0 comes out right here.",
-    done:"All four come out right. XOR and AND together are a half adder: 16 transistors.",
-    rule:{ or:"OR: a one if at least one input is a one", and:"AND: a one only when both inputs are ones", xor:"XOR: a one only when the inputs are different" }
+    desc:"This calculator says 1 + 1 = 3. Find the part that fixes it. A small tool from Circuitarium, the 3D video course on how a chip works.",
+    goal:"Fix the calculator", aim:"Make it show 1 + 1 = 2", fixed:"The calculator works", fixedAim:"Now 1 + 1 = 2", allAim:"All four sums are right",
+    name:{ or:"OR", and:"AND", xor:"XOR" }, rule:{ or:"any digit is 1", and:"both are 1", xor:"digits differ" }, cond:"gives 1 if", condN:n => `${n} gives 1 if`,
+    worth:n => `counts as ${n}`, seg:"Spare parts", chk:"Sums to check",
+    left:"Left part", right:"Right part", isOk:"this one is right", isBad:"this one is wrong", isNew:"not tested on 1 + 1 yet", change:"Choose a new part below", was:"did not fit", plugged:"plugged in now",
+    digit:["First digit", "Second digit"], twos:v => `Left answer digit, counts as 2: ${v}`, ones:v => `Right answer digit, counts as 1: ${v}`, good:"correct", notYet:"not checked yet",
+    reset:"Start over", sound:"Sound", back:"← Watch the course", next:"Next: 7 + 6 →", lang:"Language",
+    wrong:(r, n) => `It gives ${r === 3 ? "2 + 1 = 3" : r}, but we need ${n}.\nThe right part is wrong.`, again:r => `Still ${r}. This part is wrong too.`,
+    swap:"Put in another one:", last:"One part left. Put it in:", pick:"Choose a part down here:",
+    okBut:"Right here, but this part fails on 1 + 1.", fresh:"Right here. But what about 1 + 1?", ones1:"Tap the 0 at the top", ones2:"Tap both digits at the top",
+    solved:"Correct. The left 1 counts as 2, and the right part now gives 0.", ok:(a, b) => `${a} + ${b} = ${a + b}, correct.`,
+    more:[0, "Check the last one:", "Two more to check:", "Now check the other sums:"],
+    end:"The left part counts the twos, the right part counts the ones. A pair like this is called a half adder."
   },
   ru: {
     title:"Один плюс один — Circuitarium",
-    desc:"Переключай две цифры и пробуй три схемы. Верно складывает 1 + 1 только одна. Маленький инструмент от Circuitarium, 3D-видеокурса о том, как работает чип.",
-    eyebrow:"Сложи две цифры двумя схемами", carry:"перенос", sumDigit:"цифра суммы", both:"обе единицы",
-    gate:{ or:"«или»", and:"«и»", xor:"ксор" }, seg:"Схема для цифры суммы", strip:"Все четыре случая",
-    reset:"Сброс", sound:"Звук", back:"← Смотреть курс", lang:"Язык",
-    carryL:v => `Перенос: ${v}`, sumL:v => `Цифра суммы: ${v}`, wrong:"неверно", right:"верно", notYet:"ещё не проверен",
-    start:"Нажми на A или B.",
-    ok:"Верно.",
-    left:(n, c) => n === 1 ? `Остался один случай: ${c}.` : n === 2 ? "Осталось два случая." : "Осталось три случая.",
-    bad:(a, b, r) => `Схема ответила ${r}. Но ${a} + ${b} = ${a + b}.`,
-    swap:"Поставь справа другую схему.",
-    two:"Перенос горит, сумма нет: 10, то есть два.",
-    orEnd:"Три случая верны. Ошибка одна: 1 + 1.",
-    andEnd:"Здесь верен только 0 + 0.",
-    done:"Все четыре случая верны. Ксор и схема «и» вместе дают полусумматор: 16 транзисторов.",
-    rule:{ or:"«Или»: единица, если хотя бы на одном входе единица", and:"«И»: единица, только когда на обоих входах единицы", xor:"Ксор: единица, только когда входы разные" }
+    desc:"У этого калькулятора 1 + 1 = 3. Найди деталь, с которой он считает верно. Маленький инструмент от Circuitarium, 3D-видеокурса о том, как работает чип.",
+    goal:"Почини калькулятор", aim:"Сделай так, чтобы 1 + 1 стало 2", fixed:"Калькулятор починен", fixedAim:"Теперь 1 + 1 = 2", allAim:"Все четыре примера верны",
+    name:{ or:"«или»", and:"«и»", xor:"ксор" }, rule:{ or:"хоть одна 1", and:"обе единицы", xor:"цифры разные" }, cond:"даёт 1, если", condN:n => `${n} даёт 1, если`,
+    worth:n => `считается за ${n}`, seg:"Запасные детали", chk:"Примеры для проверки",
+    left:"Левая деталь", right:"Правая деталь", isOk:"эта верная", isBad:"эта не та", isNew:"на 1 + 1 ещё не проверена", change:"Новую деталь выбери ниже", was:"не подошла", plugged:"стоит сейчас",
+    digit:["Первая цифра", "Вторая цифра"], twos:v => `Левая цифра ответа, считается за 2: ${v}`, ones:v => `Правая цифра ответа, считается за 1: ${v}`, good:"верно", notYet:"ещё не проверен",
+    reset:"Сначала", sound:"Звук", back:"← Смотреть курс", next:"Дальше: 7 + 6 →", lang:"Язык",
+    wrong:(r, n) => `Выходит ${r === 3 ? "2 + 1 = 3" : r}, а нужно ${n}.\nДеталь справа не та.`, again:r => `Снова ${r}. Эта деталь тоже не та.`,
+    swap:"Поставь вместо неё другую:", last:"Осталась одна, поставь её:", pick:"Выбери деталь здесь, внизу:",
+    okBut:"Здесь верно, но на 1 + 1 эта деталь ошибается.", fresh:"Здесь верно. А сколько будет 1 + 1?", ones1:"Нажми на 0 сверху", ones2:"Нажми на обе цифры сверху",
+    solved:"Верно. Левая 1 считается за 2, а справа теперь 0.", ok:(a, b) => `${a} + ${b} = ${a + b}, верно.`,
+    more:[0, "Проверь последний:", "Осталось проверить два:", "Проверь и другие примеры:"],
+    end:"Левая деталь считает двойки, правая единицы. Такую пару называют полусумматором."
   }
 };
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const GATES = { or:(a, b) => a | b, and:(a, b) => a & b, xor:(a, b) => a ^ b };
 const ORDER = ["or", "and", "xor"];
+const MARK = { ok:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6 6.6 12 13 4.6"/></svg>', bad:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>', fresh:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 5.8a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.8-1.2 1.6M8 12.9v.1"/></svg>' };
 /* the signal goes down: inputs at 0, circuit outputs at OUT_MS, the line and the strip at LINE_MS */
 const OUT_MS = 110, LINE_MS = 200;
 const NOTES = [261.63, 293.66];
@@ -271,8 +322,8 @@ function pickLang() {
 }
 let lang = pickLang();
 
-/* ── state: every visit starts at 0 + 0 with OR, the wrong answer is the lesson ── */
-const S = { a:0, b:0, gate:"or", seen:new Set([0]), swapped:false, done:false, told:false, sound:true };
+/* ── state: every visit starts at 1 + 1 with OR, a wrong answer that is there to be fixed ── */
+const S = { a:1, b:1, gate:"or", bad:new Set(["or"]), ok:new Set(), solved:false, done:false, moved:false, sound:true };
 try {
   const s = localStorage.getItem("cx-snd");
   if (s === "0" || s === "1") S.sound = s === "1";
@@ -284,6 +335,15 @@ function solve(a, b, gate = S.gate) {
   const c = a & b, s = GATES[gate](a, b), r = 2 * c + s;
   return { c, s, r, ok:r === a + b };
 }
+
+/* what is known after this picture: a part that was wrong once is wrong, XOR is proved on 1 + 1 */
+function learn() {
+  const v = solve(S.a, S.b);
+  if (!v.ok) S.bad.add(S.gate);
+  else if (S.gate === "xor") { S.ok.add(2 * S.a + S.b); if (S.a && S.b) S.solved = true; }
+}
+let pick = false, chkAt = -1e9;   // pick: the wrong part itself was pressed; chkAt: when the sums came up
+const checking = () => S.solved && S.gate === "xor";
 
 /* ── audio (as in the counter) ── */
 const AC = window.AudioContext || window.webkitAudioContext;
@@ -335,9 +395,9 @@ function layout() {
   const o = box.getBoundingClientRect(), L = box.clientLeft, U = box.clientTop;
   const at = e => { const r = e.getBoundingClientRect(); return { l:r.left - o.left - L, r:r.right - o.left - L, t:r.top - o.top - U, b:r.bottom - o.top - U, x:(r.left + r.right) / 2 - o.left - L }; };
   const key = q => { const k = at($(q).parentNode); return { x:k.x, b:k.b }; };   // the holder does not move under the finger
-  const A = key("#inA"), B = key("#inB"), C = at($("#and")), G = at($("#seg")), oc = at($("#outC")), os = at($("#outS"));
+  const A = key("#inA"), B = key("#inB"), C = at($("#and")), G = at($("#slot")), oc = at($("#outC")), os = at($("#outS"));
   const top = A.b + 3, h = C.t - top, y1 = Math.round(top + h * .32), y2 = Math.round(top + h * .70), q = 6;
-  const farL = Math.round(C.l + (C.r - C.l) * .28), farR = Math.round(G.l + (G.r - G.l) * .76);
+  const farL = Math.round(C.l + (C.r - C.l) * .28), farR = Math.round(G.l + (G.r - G.l) * .72);
   const set = (w, d) => { w.base.setAttribute("d", d); w.run.setAttribute("d", d); };
   set(W.a[0], `M${A.x} ${top}V${C.t}`);
   set(W.a[1], `M${A.x} ${top}V${y1}H${farR - q}Q${farR} ${y1} ${farR} ${y1 + q}V${G.t}`);
@@ -369,63 +429,97 @@ function setTile(e, v, label, anim) {
   e.classList.remove("flip");
   if (anim && was !== now) { void e.offsetWidth; e.classList.add("flip"); }
 }
+function mark(e, kind, anim) {
+  if (e.dataset.k === kind) return;
+  e.dataset.k = kind; e.className = "mk" + (kind === "ok" ? " ok" : ""); e.innerHTML = MARK[kind];
+  if (anim && !reduced()) e.classList.add("pop");
+}
 function paintIn(anim) {
-  setTile($("#inA"), S.a, `A: ${S.a}`, anim); setTile($("#inB"), S.b, `B: ${S.b}`, anim);
+  const t = T[lang], slot = $("#slot");
+  setTile($("#inA"), S.a, `${t.digit[0]}: ${S.a}`, anim); setTile($("#inB"), S.b, `${t.digit[1]}: ${S.b}`, anim);
   wire("a", S.a, anim, 120); wire("b", S.b, anim, 120);
-  document.querySelectorAll("#seg button").forEach(b => { const on = b.dataset.gate === S.gate; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
-  $("#hint").textContent = T[lang].rule[S.gate];
+  if (anim && slot.dataset.gate !== S.gate) { slot.classList.remove("plug"); void slot.offsetWidth; slot.classList.add("plug"); }
+  slot.dataset.gate = S.gate;
+  $("#slotC").textContent = t.condN(t.name[S.gate]); $("#slotR").textContent = t.rule[S.gate];
 }
 function paintOut(anim) {
   const t = T[lang], v = solve(S.a, S.b);
-  setTile($("#outC"), v.c, t.carryL(v.c), anim); setTile($("#outS"), v.s, t.sumL(v.s), anim);
+  setTile($("#outC"), v.c, t.twos(v.c), anim); setTile($("#outS"), v.s, t.ones(v.s), anim);
   wire("c", v.c, anim, 90); wire("s", v.s, anim, 90);
   $("#w2").classList.toggle("on", !!v.c); $("#w1").classList.toggle("on", !!v.s); $("#both").classList.toggle("on", !!(v.c && v.s));
 }
-function sentence() {
-  const t = T[lang], { a, b, gate, seen } = S, v = solve(a, b), all = seen.size === 4;
-  if (all && gate === "xor") return S.told && a && b ? t.two : t.done;   // the closing line is said once, then 1 + 1 explains itself again
-  if (!v.ok) return t.bad(a, b, v.r) + (S.swapped ? "" : "\n" + t.swap);
-  if (seen.size === 1) return t.start;
-  const rest = [0, 1, 2, 3].filter(i => !seen.has(i)), more = all ? "" : t.left(rest.length, `${rest[0] >> 1} + ${rest[0] & 1}`);
-  if (gate === "xor" && a && b) return t.two + (more && "\n" + more);
-  if (all) return gate === "or" ? t.orEnd : t.andEnd;
-  return t.ok + " " + more;
+/* the two lines: what happened, and the one thing to do. "cue" says which controls to light up */
+function words() {
+  const t = T[lang], { a, b, gate, bad, ok } = S, v = solve(a, b);
+  if (checking()) return ok.size === 4 ? { st:t.end, act:"", cue:"" }
+    : { st:ok.size === 1 && a && b ? t.solved : t.ok(a, b), act:t.more[4 - ok.size], cue:"sums" };
+  const swap = bad.size === 2 ? t.last : t.swap;
+  if (pick) return { st:!v.ok ? t.wrong(v.r, a + b) : bad.has(gate) ? t.okBut : t.fresh, act:t.pick, cue:"parts" };
+  if (!v.ok) return { st:bad.size === 2 && a && b && !S.solved ? t.again(v.r) : t.wrong(v.r, a + b), act:swap, cue:"parts" };
+  if (bad.has(gate)) return { st:t.okBut, act:swap, cue:"parts" };
+  return { st:t.fresh, act:a || b ? t.ones1 : t.ones2, cue:"digits" };
 }
-function paintLine() {
-  const t = T[lang], v = solve(S.a, S.b), now = 2 * S.a + S.b;
-  $("#q").textContent = `${S.a} + ${S.b} = `;
-  const r = $("#r"); r.textContent = v.r; r.classList.toggle("bad", !v.ok);
-  $("#sum").textContent = sentence();
-  [...$("#strip").children].forEach((li, i) => {
-    const a = i >> 1, b = i & 1, c = solve(a, b), seen = S.seen.has(i);
-    li.className = (seen ? "seen" : "") + (seen && !c.ok ? " bad" : "") + (i === now ? " now" : "");
-    li.innerHTML = seen
-      ? `<span aria-hidden="true">${a}+${b}=${c.ok ? c.r : `<s>${c.r}</s>`}</span><span class="sr">${a} + ${b} = ${c.r}, ${c.ok ? t.right : t.wrong}</span>`
-      : `<span aria-hidden="true">${a}+${b}</span><span class="sr">${a} + ${b}, ${t.notYet}</span>`;
+function paintLine(anim) {
+  const t = T[lang], { a, b, gate } = S, v = solve(a, b), w = words(), chk = checking(), kind = S.bad.has(gate) ? "bad" : chk ? "ok" : "fresh";
+  $("#q").textContent = `${a} + ${b} = `;
+  const r = $("#r"); r.textContent = v.r; r.classList.toggle("bad", !v.ok); r.classList.toggle("good", v.ok);
+  mark($("#decM"), v.ok ? "ok" : "bad", anim); mark($("#slotM"), kind, anim);
+  const slot = $("#slot"); slot.dataset.s = kind;
+  slot.setAttribute("aria-label", `${t.right}: ${t.condN(t.name[gate])} ${t.rule[gate]}, ${kind === "ok" ? t.isOk : kind === "bad" ? t.isBad : t.isNew}. ${t.change}`);
+  $("#goal").textContent = chk ? t.fixed : t.goal; $("#aim").textContent = !chk ? t.aim : S.ok.size === 4 ? t.allAim : t.fixedAim;
+  $("#won").hidden = !chk; if (chk) mark($("#won"), "ok", anim);
+  $("#st").textContent = w.st; $("#do").textContent = w.act; $("#say").classList.toggle("end", !w.act);
+  $("#inA").classList.toggle("cue", w.cue === "digits" && !a); $("#inB").classList.toggle("cue", w.cue === "digits" && !b);
+  if (chk && $("#chk").hidden) chkAt = performance.now();
+  const fromReset = !S.moved && document.activeElement === $("#reset");
+  const inSeg = $("#seg").contains(document.activeElement), inChk = $("#chk").contains(document.activeElement);
+  $("#seg").hidden = chk; $("#chk").hidden = !chk; $("#reset").hidden = !S.moved; $("#next").hidden = !(chk && S.ok.size === 4);
+  $$("#seg button").forEach(e => {
+    const g = e.dataset.gate, on = g === gate, bad = S.bad.has(g);
+    e.setAttribute("aria-checked", on); e.tabIndex = on ? 0 : -1;
+    e.classList.toggle("bad", bad); e.classList.toggle("cue", w.cue === "parts" && !on && !bad);
+    e.setAttribute("aria-label", `${t.condN(t.name[g])} ${t.rule[g]}${bad ? ", " + t.was : ""}${on ? ", " + t.plugged : ""}`);
+    e.innerHTML = `<span>${t.cond}</span><b>${t.rule[g]}</b><i>${t.name[g]}</i>` + (bad ? `<span class="mk">${MARK.bad}</span>` : "");
   });
+  $$("#chk button").forEach(e => {
+    const i = +e.dataset.case, x = i >> 1, y = i & 1, seen = S.ok.has(i), h = seen + "";
+    e.className = (seen ? "seen" : "cue") + (i === 2 * a + b ? " now" : "");
+    e.setAttribute("aria-label", seen ? `${x} + ${y} = ${x + y}, ${t.good}` : `${x} + ${y}, ${t.notYet}`);
+    if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = seen ? `${x}+${y}=${x + y}<span class="mk ok${anim && !reduced() ? " pop" : ""}">${MARK.ok}</span>` : `${x}+${y}<span>= ?</span>`; }
+  });
+  if (inSeg && chk) $("#chk button").focus(); else if ((inChk || fromReset) && !chk) $(`#seg [data-gate="${gate}"]`).focus();
   clearTimeout(liveTimer);
-  liveTimer = setTimeout(() => { $("#live").textContent = (v.ok ? `${S.a} + ${S.b} = ${v.r}. ` : "") + sentence(); }, 250);
+  liveTimer = setTimeout(() => { $("#live").textContent = `${a} + ${b} = ${v.r}. ${w.st} ${w.act}`.trim(); }, 250);
 }
-function snap() { timers.forEach(clearTimeout); timers = []; paintIn(false); paintOut(false); paintLine(); }
+function snap() { timers.forEach(clearTimeout); timers = []; paintIn(false); paintOut(false); paintLine(false); }
+/* the job is done once: when 1 + 1 first makes 2 */
 function celebrate() {
-  if (S.done || S.seen.size < 4 || S.gate !== "xor") return;
+  if (S.done || !S.solved) return;
   S.done = true; fanfare(); buzz([10, 40, 10, 40, 30]);
   if (reduced()) return;
   box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
 }
 /* one change: finish the old picture at once, then let the new signal run down */
 function change(fn) {
-  snap(); S.told = S.done; fn(); S.seen.add(2 * S.a + S.b);
+  pick = false; snap(); fn(); learn();
   if (reduced()) { snap(); celebrate(); return; }
   paintIn(true);
-  timers.push(setTimeout(() => paintOut(true), OUT_MS), setTimeout(() => { paintLine(); celebrate(); }, LINE_MS));
+  timers.push(setTimeout(() => paintOut(true), OUT_MS), setTimeout(() => { paintLine(true); celebrate(); }, LINE_MS));
 }
 
 /* ── actions ── */
-function flip(k) { change(() => { S[k] ^= 1; }); click(k === "a" ? 0 : 1, S[k]); buzz(8); }
-function plug(g) { if (g === S.gate) return; change(() => { S.gate = g; S.swapped = true; }); blip(); buzz(8); }
+function flip(k) { change(() => { S[k] ^= 1; S.moved = true; }); click(k === "a" ? 0 : 1, S[k]); buzz(8); }
+function setCase(i) { if (i === 2 * S.a + S.b) return; change(() => { S.a = i >> 1; S.b = i & 1; S.moved = true; }); click(i & 1, i > 0); buzz(8); }
+function plug(g) { if (g === S.gate) return; change(() => { S.gate = g; S.moved = true; }); blip(); buzz(8); }
+const plugNext = d => plug(ORDER[(ORDER.indexOf(S.gate) + d + 3) % 3]);
+/* the part in the machine is not a button for a blind swap: it points at the spare parts */
+function pointDown() {
+  if (checking()) return;
+  pick = true; snap(); blip(); buzz(8);
+  $$("#seg button.cue").forEach(e => { e.classList.remove("hop"); void e.offsetWidth; e.classList.add("hop"); });
+}
 function reset() {
-  change(() => { S.a = S.b = 0; S.gate = "or"; S.seen.clear(); S.swapped = S.done = S.told = false; });
+  change(() => { S.a = S.b = 1; S.gate = "or"; S.bad = new Set(["or"]); S.ok.clear(); S.solved = S.done = S.moved = false; });
   box.classList.remove("pulse"); blip(); buzz(8);
 }
 function toggleSound() {
@@ -437,13 +531,13 @@ function texts() {
   const t = T[lang];
   document.documentElement.lang = lang; document.title = t.title;
   $('meta[name="description"]').setAttribute("content", t.desc);
-  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $(".lang").setAttribute("aria-label", t.lang);
-  $("#eyebrow").textContent = t.eyebrow; $("#andT").textContent = t.gate.and; $("#andR").textContent = t.both;
-  $("#capC").textContent = t.carry; $("#capS").textContent = t.sumDigit;
-  $("#seg").setAttribute("aria-label", t.seg); $("#strip").setAttribute("aria-label", t.strip);
-  document.querySelectorAll("#seg button").forEach(b => { b.textContent = t.gate[b.dataset.gate]; });
-  $("#reset").textContent = t.reset; $("#soundT").textContent = t.sound; $("#back").textContent = t.back;
+  $("#andC").textContent = t.condN(t.name.and); $("#andR").textContent = t.rule.and; mark($("#andM"), "ok");
+  $("#and").setAttribute("aria-label", `${t.left}: ${t.condN(t.name.and)} ${t.rule.and}, ${t.isOk}`);
+  $("#w2").textContent = t.worth(2); $("#w1").textContent = t.worth(1);
+  $("#seg").setAttribute("aria-label", t.seg); $("#chk").setAttribute("aria-label", t.chk);
+  $("#reset").textContent = t.reset; $("#soundT").textContent = t.sound; $("#back").textContent = t.back; $("#next").textContent = t.next; $("#next").href = "columns.html?lang=" + lang;
   $("#back").href = $("#brand").href = "index.html?lang=" + lang;
   snap();
 }
@@ -456,19 +550,23 @@ function setLang(L) {
 }
 
 /* ── wiring ── */
-document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$$(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 $("#inA").onclick = () => flip("a");
 $("#inB").onclick = () => flip("b");
-document.querySelectorAll("#seg button").forEach(b => b.onclick = () => plug(b.dataset.gate));
+$("#slot").onclick = pointDown;
+$$("#seg button").forEach(b => b.onclick = () => plug(b.dataset.gate));
+$$("#chk button").forEach(b => b.onclick = e => {
+  if (e.detail && performance.now() - chkAt < 700) return;   // the second half of a double tap on the right part
+  setCase(+b.dataset.case);
+});
 $("#reset").onclick = reset;
 $("#sound").onclick = toggleSound;
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const k = e.key, inSeg = e.target.closest && e.target.closest("#seg");
   if (/^Arrow(Left|Right|Up|Down)$/.test(k) && (inSeg || (e.target === document.body && /Left|Right/.test(k)))) {
-    e.preventDefault();
-    plug(ORDER[(ORDER.indexOf(S.gate) + (/Right|Down/.test(k) ? 1 : 2)) % 3]);
-    if (inSeg) $(`#seg [data-gate="${S.gate}"]`).focus();
+    e.preventDefault(); plugNext(/Right|Down/.test(k) ? 1 : -1);
+    if (inSeg && !$("#seg").hidden) $(`#seg [data-gate="${S.gate}"]`).focus();
   }
   else if (e.code === "KeyA") flip("a");
   else if (e.code === "KeyB") flip("b");

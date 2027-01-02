@@ -25,7 +25,7 @@
       "status": "live",
       "art": "cols",
       "title": { "en": "Column by column", "ru": "Столбик за столбиком" },
-      "blurb": { "en": "Add 7 and 6 one column at a time, then let the chain do it.", "ru": "Сложите 7 и 6 столбик за столбиком. Потом это сделает цепочка." }
+      "blurb": { "en": "Add 7 and 6 one column at a time, then switch on Auto.", "ru": "Сложите 7 и 6 столбик за столбиком. Потом это сделает автомат." }
     },
     {
       "id": "memory",
